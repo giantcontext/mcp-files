@@ -1,0 +1,86 @@
+{
+	"manifest_version": "0.3",
+	"name": "giantcontext-files",
+	"display_name": "Giant Context Files",
+	"version": "1.0.0",
+	"description": "Upload files from your computer to Giant Context without passing them through the chat.",
+	"long_description": "Drop files into your Giant Context Uploads folder and ask Claude to upload them to a project. Claude names the files, and this extension reads them from the folder and sends them to the project's file library, so a large image or PDF never has to fit in a chat. It reads nothing outside that folder.\n\nTell Claude which project your uploads go into once, and later uploads go there without asking.\n\nThe first upload asks you to sign in with your Giant Context account in the browser. To use an API key instead, paste one in the settings.",
+	"author": {
+		"name": "Giant Context",
+		"url": "https://giantcontext.com"
+	},
+	"repository": {
+		"type": "git",
+		"url": "https://github.com/giantcontext/mcp-files.git"
+	},
+	"homepage": "https://giantcontext.com",
+	"support": "https://github.com/giantcontext/mcp-files/issues",
+	"icon": "icon.png",
+	"server": {
+		"type": "node",
+		"entry_point": "dist/index.js",
+		"mcp_config": {
+			"command": "node",
+			"args": ["${__dirname}/dist/index.js"],
+			"env": {
+				"GIANTCONTEXT_UPLOADS_FOLDER": "${user_config.uploads_folder}",
+				"GIANTCONTEXT_API_KEY": "${user_config.api_key}"
+			}
+		}
+	},
+	"tools": [
+		{
+			"name": "list_uploads",
+			"description": "List the files waiting in the uploads folder"
+		},
+		{
+			"name": "open_uploads_folder",
+			"description": "Open the uploads folder in Finder or File Explorer"
+		},
+		{
+			"name": "list_projects",
+			"description": "List the Giant Context projects you can upload into"
+		},
+		{
+			"name": "choose_project",
+			"description": "Choose the project your uploads go into"
+		},
+		{
+			"name": "upload_files",
+			"description": "Upload files from the uploads folder to a project's file library"
+		},
+		{
+			"name": "sign_in",
+			"description": "Sign in to Giant Context, or say who is signed in"
+		},
+		{
+			"name": "sign_out",
+			"description": "Sign this computer out of Giant Context"
+		}
+	],
+	"keywords": ["giant context", "upload", "files", "images", "library"],
+	"license": "MIT",
+	"privacy_policies": ["https://giantcontext.com/en/privacy"],
+	"compatibility": {
+		"platforms": ["darwin", "win32", "linux"],
+		"runtimes": {
+			"node": ">=20.0.0"
+		}
+	},
+	"user_config": {
+		"uploads_folder": {
+			"type": "directory",
+			"title": "Uploads folder",
+			"description": "The folder Claude uploads from. Put files here to upload them; nothing outside it is read.",
+			"default": "${HOME}/Giant Context Uploads",
+			"required": false
+		},
+		"api_key": {
+			"type": "string",
+			"title": "API key (optional)",
+			"description": "Leave empty to sign in with your Giant Context account in the browser. To use a key instead, create one on the API Keys tab of your profile in the Giant Context console.",
+			"sensitive": true,
+			"required": false
+		}
+	}
+}

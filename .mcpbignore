@@ -1,0 +1,8 @@
+node_modules/
+src/
+scripts/
+dist/*.mcpb
+*.ts
+tsconfig.json
+.tsbuildinfo
+.mcpbignore

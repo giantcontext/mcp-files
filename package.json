@@ -1,0 +1,54 @@
+{
+  "name": "@giantcontext/mcp-files",
+  "version": "1.257.0",
+  "type": "module",
+  "description": "An MCP server that uploads files from your computer to Giant Context, without passing them through the chat",
+  "license": "MIT",
+  "author": "Giant Context (https://giantcontext.com)",
+  "homepage": "https://github.com/giantcontext/mcp-files#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/giantcontext/mcp-files.git"
+  },
+  "bugs": "https://github.com/giantcontext/mcp-files/issues",
+  "keywords": [
+    "mcp",
+    "mcpb",
+    "claude",
+    "claude-desktop",
+    "giantcontext",
+    "upload",
+    "files"
+  ],
+  "bin": {
+    "giantcontext-mcp-files": "./dist/index.js"
+  },
+  "files": [
+    "dist",
+    "manifest.json",
+    "icon.png",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "build": "tsup src/index.ts --format esm --target node20 --clean",
+    "pack:mcpb": "pnpm build && mcpb pack . dist/giantcontext-files.mcpb",
+    "generate:contract": "tsx scripts/generate-contract.ts && prettier --write src/__unit__/api-contract.generated.ts",
+    "format": "prettier --write --cache src/ scripts/",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "prepublishOnly": "npm run build"
+  },
+  "devDependencies": {
+    "@anthropic-ai/mcpb": "^2.1.2",
+    "@modelcontextprotocol/sdk": "^1.29.0",
+    "@types/node": "^22.10.2",
+    "tsup": "^8.0.0",
+    "tsx": "^4.7.0",
+    "typescript": "^5.7.2",
+    "vitest": "^3.2.1",
+    "zod": "^4.4.3"
+  }
+}
