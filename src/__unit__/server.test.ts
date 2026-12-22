@@ -185,51 +185,47 @@ describe("with an API key", () => {
 		const result = jsonOf<{
 			uploaded: number;
 			failed: number;
-			results: { name: string; ok: boolean; error?: string }[];
+			results: { name: string; ok: boolean; isPublic?: boolean }[];
 		}>(
 			await client.callTool({
 				name: "upload_files",
 				arguments: {
 					projectId,
-					folder: "Blog/Covers",
 					files: [
 						{ name: "hero.png", description: "The homepage hero" },
-						{
-							name: "notes.pdf",
-							grounding: "context",
-							visibility: "private",
-						},
+						{ name: "notes.pdf", visibility: "private" },
 						{ name: "missing.png" },
 					],
 				},
 			}),
 		);
 
-		expect(result.uploaded).toBe(1);
-		expect(result.failed).toBe(2);
-		expect(result.results.map((entry) => [entry.name, entry.ok])).toEqual([
-			["hero.png", true],
-			["notes.pdf", false],
-			["missing.png", false],
+		expect(result.uploaded).toBe(2);
+		expect(result.failed).toBe(1);
+		expect(
+			result.results.map((entry) => [entry.name, entry.ok, entry.isPublic]),
+		).toEqual([
+			["hero.png", true, true],
+			["notes.pdf", true, false],
+			["missing.png", false, undefined],
 		]);
-		expect(result.results[1]?.error).toContain(
-			"cannot go with visibility private",
-		);
-		expect(await readdir(config.uploadsFolder)).toEqual([
-			"notes.pdf",
-			"sent",
+		expect(await readdir(config.uploadsFolder)).toEqual(["sent"]);
+		const saves = fake.requests
+			.filter((request) => request.url.pathname.endsWith("/files/save"))
+			.map((request) => JSON.parse(request.body ?? ""));
+		expect(saves).toEqual([
+			{
+				base64Content: Buffer.from("hero").toString("base64"),
+				filename: "hero.png",
+				description: "The homepage hero",
+				isPublic: true,
+			},
+			{
+				base64Content: Buffer.from("notes").toString("base64"),
+				filename: "notes.pdf",
+				isPublic: false,
+			},
 		]);
-		const save = fake.requests.find((request) =>
-			request.url.pathname.endsWith("/files/save"),
-		);
-		expect(JSON.parse(save?.body ?? "")).toEqual({
-			base64Content: Buffer.from("hero").toString("base64"),
-			filename: "hero.png",
-			description: "The homepage hero",
-			folderPath: "Blog/Covers",
-			isPublic: true,
-			grounding: "fact",
-		});
 	});
 
 	it("refuses a project this account cannot see", async () => {

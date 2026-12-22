@@ -26,10 +26,7 @@ import type { UploadTargetType } from "./project";
 export const uploadBatchMax = 50;
 
 export type UploadOptionsType = {
-	/** A library folder path such as Blog/Covers, created if missing, or a folder id. */
-	folder?: string;
 	visibility?: "public" | "private";
-	grounding?: "fact" | "context";
 };
 
 export type UploadFileInputType = UploadOptionsType & {
@@ -51,7 +48,6 @@ export type UploadResultType =
 			fileId: string;
 			url: string;
 			isPublic: boolean;
-			grounding: "fact" | "context";
 			movedTo?: string;
 			moveError?: string;
 	  }
@@ -69,38 +65,13 @@ export type ProjectListingType = {
 	organizations: OrganizationListingType[];
 };
 
-const uuidPattern =
-	/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-
-/** A folder id goes as folderId; anything else is a path the API finds or creates. */
-export const folderTarget = (
-	folder: string | undefined,
-): { folderId?: string; folderPath?: string } => {
-	const trimmed = folder?.trim().replaceAll(/^\/+|\/+$/g, "");
-	if (!trimmed) return {};
-	return uuidPattern.test(trimmed)
-		? { folderId: trimmed }
-		: { folderPath: trimmed };
-};
-
-/** One file's options: its own, else the call's, else public fact. */
+/** One file's visibility: its own, else the call's, else public. */
 export const resolveUploadOptions = (
 	call: UploadOptionsType,
 	file: UploadOptionsType,
-) => {
-	const visibility = file.visibility ?? call.visibility ?? "public";
-	const grounding = file.grounding ?? call.grounding ?? "fact";
-	if (grounding === "context" && visibility === "private") {
-		throw new UploadRefusedError(
-			"grounding context makes a file public, so it cannot go with visibility private",
-		);
-	}
-	return {
-		...folderTarget(file.folder ?? call.folder),
-		isPublic: visibility === "public",
-		grounding,
-	};
-};
+) => ({
+	isPublic: (file.visibility ?? call.visibility ?? "public") === "public",
+});
 
 /** Lists and chooses projects, and uploads waiting files into one. */
 export const createUploader = ({
@@ -216,7 +187,6 @@ export const createUploader = ({
 				fileId: saved.id,
 				url: saved.url,
 				isPublic: saved.isPublic,
-				grounding: options.grounding,
 				...moved,
 			};
 		} catch (error: unknown) {

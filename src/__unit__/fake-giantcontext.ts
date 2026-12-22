@@ -144,7 +144,6 @@ export const createFakeGiantContext = () => {
 			return jsonResponse({
 				id,
 				url: `https://files.example.test/f/${id}`,
-				folderId: null,
 				isPublic: body.isPublic,
 			});
 		},

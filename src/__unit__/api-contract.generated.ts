@@ -34,6 +34,30 @@ export const apiContract = {
 		bodyFields: [],
 		requiredBodyFields: [],
 		response: {
+			apps: {
+				type: "array",
+				items: {
+					appType: {
+						type: "string",
+					},
+					id: {
+						type: "string",
+						format: "uuid",
+					},
+					organizationSlug: {
+						type: "string",
+					},
+					projectSlug: {
+						type: "string",
+					},
+					role: {
+						type: "string",
+					},
+					slug: {
+						type: "string",
+					},
+				},
+			},
 			createdAt: {
 				type: "string",
 				format: "date-time",
@@ -235,6 +259,9 @@ export const apiContract = {
 					mindEnabled: {
 						type: "boolean",
 					},
+					mindMonthlyBudgetCents: {
+						type: "integer",
+					},
 					name: {
 						type: "string",
 					},
@@ -283,22 +310,16 @@ export const apiContract = {
 			"content",
 			"description",
 			"filename",
-			"folderId",
-			"folderPath",
-			"grounding",
 			"isPublic",
 			"mimeType",
 			"permissionGroup",
+			"sourceUrl",
 			"title",
 		],
 		requiredBodyFields: ["filename"],
 		response: {
 			filename: {
 				type: "string",
-			},
-			folderId: {
-				type: "string",
-				format: "uuid",
 			},
 			grounding: {
 				type: "string",

@@ -30,18 +30,14 @@ export type MeType = { id: string; email: string; name?: string };
 export type SaveFileInputType = {
 	base64Content: string;
 	filename: string;
-	folderId?: string;
-	folderPath?: string;
 	title?: string;
 	description?: string;
 	isPublic: boolean;
-	grounding: "fact" | "context";
 };
 
 export type SavedFileType = {
 	id: string;
 	url: string;
-	folderId: string | null;
 	isPublic: boolean;
 };
 

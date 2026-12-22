@@ -101,9 +101,7 @@ const createCredentials = (
 	});
 };
 
-const folderOption = z.string().optional();
 const visibilityOption = z.enum(["public", "private"]).optional();
-const groundingOption = z.enum(["fact", "context"]).optional();
 
 /** Signs in once and serves any number of connections from that one account. */
 export const createFilesService = (
@@ -224,7 +222,7 @@ export const createFilesService = (
 			"upload_files",
 			{
 				title: "Upload files to Giant Context",
-				description: `Upload files from the uploads folder on this computer into a Giant Context project's file library, as the signed-in person. Name each file exactly as the uploads folder listing shows it: the server reads the file itself, so never pass a file's contents. Files go into the chosen project unless the call names another, and go up public, as fact, into the library's root unless told otherwise. folder, visibility and grounding set on the call apply to every file, and any file can set its own. Private keeps a file to the project's members, and no website can load it. Each file answers on its own, with its file id and address or the reason it was refused, and a file that went up moves to the folder's sent folder. Up to 20 MB per file and ${uploadBatchMax} files per call.`,
+				description: `Upload files from the uploads folder on this computer into a Giant Context project's file library, as the signed-in person. Name each file exactly as the uploads folder listing shows it: the server reads the file itself, so never pass a file's contents. Files go into the chosen project unless the call names another, and go up public unless told otherwise. visibility set on the call applies to every file, and any file can set its own. A public file is a fact: any website can load it, and the project's AI may quote and cite it. A private file is context: only the project's members see it, and the AI uses it to shape what it writes and never quotes it. Each file answers on its own, with its file id and address or the reason it was refused, and a file that went up moves to the folder's sent folder. Up to 20 MB per file and ${uploadBatchMax} files per call.`,
 				inputSchema: {
 					projectId: z
 						.uuid()
@@ -232,14 +230,8 @@ export const createFilesService = (
 						.describe(
 							"The id of the project whose library receives the files. The chosen project when omitted, or the account's only project when it has one.",
 						),
-					folder: folderOption.describe(
-						"A folder in the project's library: a path like Blog/Covers, created if missing, or a folder id. The library's root when omitted.",
-					),
 					visibility: visibilityOption.describe(
-						"public (the default): an address any website can load. private: only the project's members see it, in the console.",
-					),
-					grounding: groundingOption.describe(
-						"How the project's AI may use the file. fact (the default) may be quoted and cited; context shapes copy, is never quoted, and cannot be private.",
+						"public (the default): a fact any website can load and the project's AI may quote. private: context only the project's members see, which the AI uses and never quotes.",
 					),
 					files: z
 						.array(
@@ -247,14 +239,8 @@ export const createFilesService = (
 								name: z
 									.string()
 									.describe("The file's name in the uploads folder."),
-								folder: folderOption.describe(
-									"This file's folder, over the call's.",
-								),
 								visibility: visibilityOption.describe(
 									"This file's visibility, over the call's.",
-								),
-								grounding: groundingOption.describe(
-									"This file's grounding, over the call's.",
 								),
 								title: z.string().max(255).optional(),
 								description: z

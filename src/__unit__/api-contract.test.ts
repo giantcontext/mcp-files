@@ -181,7 +181,6 @@ describe("the API contract", () => {
 
 		const result = await uploader.uploadFiles({
 			projectId: sampleId,
-			folder: "Blog/Covers",
 			files: [{ name: "hero.png", title: "Hero", description: "The hero" }],
 		});
 
