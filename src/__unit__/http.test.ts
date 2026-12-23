@@ -98,7 +98,7 @@ describe("the HTTP transport", () => {
 		});
 
 		expect(handle.url).toMatch(/^http:\/\/127\.0\.0\.1:\d+\/mcp$/);
-		expect(tools).toHaveLength(7);
+		expect(tools).toHaveLength(8);
 		expect(JSON.stringify(listing.content)).toContain("a.png");
 	});
 

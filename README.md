@@ -41,7 +41,7 @@ server inside it is the same one npm publishes.
 
 1. Put files in the `Giant Context Uploads` folder in your home folder. If you can't find it, ask Claude to open your uploads folder.
 2. Tell Claude which project your uploads go into: "Upload to my Acme website project from now on." Claude keeps that choice, and later uploads go there without asking. An account with one project skips this step.
-3. Ask Claude to upload: "Upload the screenshots in my uploads folder."
+3. Ask Claude to upload: "Upload the screenshots in my uploads folder." To update a picture your pages already show, ask Claude to replace it: "Replace the email sends screenshot with the one in my uploads folder."
 
 The first time, Giant Context's sign-in page opens in your browser. Allow access, and Claude finishes the upload.
 
@@ -201,11 +201,14 @@ On the command line, `--http` and `--port <n>` take precedence over `GIANTCONTEX
 | `open_uploads_folder` | Opens the uploads folder in Finder or File Explorer |
 | `list_projects` | Lists the projects you can upload into, by organization, and which one is chosen |
 | `choose_project` | Chooses the project uploads go into from this computer, kept until you choose another |
-| `upload_files` | Uploads named files into the chosen project's library, or into a project the call names, with visibility and grounding for the call or for each file |
+| `upload_files` | Uploads named files into the chosen project's library, or into a project the call names, with visibility for the call or for each file |
+| `replace_files` | Puts named files in place of files already in the library, each by its id: a file keeps its id, and every page that prints it is republished with the new one |
 | `sign_in` | Says who uploads go in as, or opens the sign-in page |
 | `sign_out` | Signs this computer out, revokes its access and forgets the chosen project |
 
-Files go up public, as fact, unless you ask otherwise. A private file is visible only to the project's members, and no website can load it. Context grounding makes a file public, so the server refuses a file asked to be both private and context.
+A replacement must be the same type as the file it replaces, a PNG for a PNG. Its address changes with it, so no browser or cache keeps showing the old one, and an image is described again for its alt text, title and caption.
+
+Files go up public unless you ask otherwise. A public file is a fact: any website can load it, and the project's AI may quote and cite it. A private file is context: only the project's members see it, no website can load it, and the AI uses it to shape what it writes without quoting it.
 
 ## What it reads and sends
 

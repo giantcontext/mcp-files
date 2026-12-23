@@ -181,8 +181,20 @@ describe("the API contract", () => {
 
 		const result = await uploader.uploadFiles({
 			projectId: sampleId,
-			folder: "Blog/Covers",
 			files: [{ name: "hero.png", title: "Hero", description: "The hero" }],
+		});
+
+		expect(result.results[0]).toMatchObject({ ok: true });
+		expect(undefinedPaths(result.results[0])).toEqual([]);
+	});
+
+	it("holds a replace", async () => {
+		await writeFile(path.join(folder, "sends.png"), "sends");
+		const uploader = createUploader({ api, folder, configDir });
+
+		const result = await uploader.replaceFiles({
+			projectId: sampleId,
+			files: [{ name: "sends.png", fileId: sampleId }],
 		});
 
 		expect(result.results[0]).toMatchObject({ ok: true });

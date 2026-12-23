@@ -1,11 +1,11 @@
 {
   "name": "@giantcontext/mcp-files",
-  "version": "1.257.0",
+  "version": "2026.12.267",
   "type": "module",
   "description": "An MCP server that uploads files from your computer to Giant Context, without passing them through the chat",
   "license": "MIT",
   "author": "Giant Context (https://giantcontext.com)",
-  "homepage": "https://github.com/giantcontext/mcp-files#readme",
+  "homepage": "https://giantcontext.com/en/mcp",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/giantcontext/mcp-files.git"
@@ -21,7 +21,7 @@
     "files"
   ],
   "bin": {
-    "giantcontext-mcp-files": "./dist/index.js"
+    "giantcontext-mcp-files": "dist/index.js"
   },
   "files": [
     "dist",
