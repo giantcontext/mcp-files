@@ -15,6 +15,8 @@ import { createFilesService } from "../server";
 import {
 	apiUrl,
 	createFakeGiantContext,
+	libraryFileId,
+	missingFileId,
 	organizationId,
 	personEmail,
 	projectId,
@@ -185,51 +187,102 @@ describe("with an API key", () => {
 		const result = jsonOf<{
 			uploaded: number;
 			failed: number;
-			results: { name: string; ok: boolean; error?: string }[];
+			results: { name: string; ok: boolean; isPublic?: boolean }[];
 		}>(
 			await client.callTool({
 				name: "upload_files",
 				arguments: {
 					projectId,
-					folder: "Blog/Covers",
 					files: [
 						{ name: "hero.png", description: "The homepage hero" },
-						{
-							name: "notes.pdf",
-							grounding: "context",
-							visibility: "private",
-						},
+						{ name: "notes.pdf", visibility: "private" },
 						{ name: "missing.png" },
 					],
 				},
 			}),
 		);
 
-		expect(result.uploaded).toBe(1);
-		expect(result.failed).toBe(2);
-		expect(result.results.map((entry) => [entry.name, entry.ok])).toEqual([
-			["hero.png", true],
-			["notes.pdf", false],
-			["missing.png", false],
+		expect(result.uploaded).toBe(2);
+		expect(result.failed).toBe(1);
+		expect(
+			result.results.map((entry) => [entry.name, entry.ok, entry.isPublic]),
+		).toEqual([
+			["hero.png", true, true],
+			["notes.pdf", true, false],
+			["missing.png", false, undefined],
 		]);
-		expect(result.results[1]?.error).toContain(
-			"cannot go with visibility private",
+		expect(await readdir(config.uploadsFolder)).toEqual(["sent"]);
+		const saves = fake.requests
+			.filter((request) => request.url.pathname.endsWith("/files/save"))
+			.map((request) => JSON.parse(request.body ?? ""));
+		expect(saves).toEqual([
+			{
+				base64Content: Buffer.from("hero").toString("base64"),
+				filename: "hero.png",
+				description: "The homepage hero",
+				isPublic: true,
+			},
+			{
+				base64Content: Buffer.from("notes").toString("base64"),
+				filename: "notes.pdf",
+				isPublic: false,
+			},
+		]);
+	});
+
+	it("replaces named files in place, keeping each id, and answers each on its own", async () => {
+		const client = await connect({ apiKey: validApiKey });
+		await client.callTool({ name: "list_uploads", arguments: {} });
+		await writeFile(path.join(config.uploadsFolder, "sends.png"), "new");
+		await writeFile(path.join(config.uploadsFolder, "gone.png"), "lost");
+
+		const result = jsonOf<{
+			replaced: number;
+			failed: number;
+			results: { name: string; ok: boolean; fileId: string }[];
+		}>(
+			await client.callTool({
+				name: "replace_files",
+				arguments: {
+					projectId,
+					files: [
+						{ name: "sends.png", fileId: libraryFileId },
+						{ name: "gone.png", fileId: missingFileId },
+					],
+				},
+			}),
 		);
-		expect(await readdir(config.uploadsFolder)).toEqual([
-			"notes.pdf",
+
+		expect(result.replaced).toBe(1);
+		expect(result.failed).toBe(1);
+		expect(
+			result.results.map((entry) => [entry.name, entry.ok, entry.fileId]),
+		).toEqual([
+			["sends.png", true, libraryFileId],
+			["gone.png", false, missingFileId],
+		]);
+		expect((await readdir(config.uploadsFolder)).sort()).toEqual([
+			"gone.png",
 			"sent",
 		]);
-		const save = fake.requests.find((request) =>
-			request.url.pathname.endsWith("/files/save"),
+		const replaces = fake.requests.filter(
+			(request) => request.method === "PUT",
 		);
-		expect(JSON.parse(save?.body ?? "")).toEqual({
-			base64Content: Buffer.from("hero").toString("base64"),
-			filename: "hero.png",
-			description: "The homepage hero",
-			folderPath: "Blog/Covers",
-			isPublic: true,
-			grounding: "fact",
-		});
+		expect(
+			replaces.map((request) => [
+				request.url.pathname,
+				JSON.parse(request.body ?? ""),
+			]),
+		).toEqual([
+			[
+				`/organizations/${organizationId}/projects/${projectId}/files/${libraryFileId}/content`,
+				{ base64Content: Buffer.from("new").toString("base64") },
+			],
+			[
+				`/organizations/${organizationId}/projects/${projectId}/files/${missingFileId}/content`,
+				{ base64Content: Buffer.from("lost").toString("base64") },
+			],
+		]);
 	});
 
 	it("refuses a project this account cannot see", async () => {

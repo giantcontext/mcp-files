@@ -1,7 +1,8 @@
 /** @format */
 
 /**
- * Puts waiting files into a project's file library.
+ * Puts waiting files into a project's file library, as new files or in place
+ * of files already there.
  *
  * A call goes to the project it names, else the chosen project, else the only
  * project the account sees. Each file answers on its own: one refusal does not
@@ -26,10 +27,7 @@ import type { UploadTargetType } from "./project";
 export const uploadBatchMax = 50;
 
 export type UploadOptionsType = {
-	/** A library folder path such as Blog/Covers, created if missing, or a folder id. */
-	folder?: string;
 	visibility?: "public" | "private";
-	grounding?: "fact" | "context";
 };
 
 export type UploadFileInputType = UploadOptionsType & {
@@ -51,11 +49,33 @@ export type UploadResultType =
 			fileId: string;
 			url: string;
 			isPublic: boolean;
-			grounding: "fact" | "context";
 			movedTo?: string;
 			moveError?: string;
 	  }
 	| { name: string; ok: false; error: string };
+
+export type ReplaceFileEntryType = {
+	name: string;
+	/** The id of the file in the library that the waiting file replaces. */
+	fileId: string;
+};
+
+export type ReplaceFilesInputType = {
+	/** The chosen project when omitted. */
+	projectId?: string;
+	files: ReplaceFileEntryType[];
+};
+
+export type ReplaceResultType =
+	| {
+			name: string;
+			ok: true;
+			fileId: string;
+			url: string;
+			movedTo?: string;
+			moveError?: string;
+	  }
+	| { name: string; ok: false; fileId: string; error: string };
 
 export type OrganizationListingType = {
 	organizationId: string;
@@ -69,38 +89,13 @@ export type ProjectListingType = {
 	organizations: OrganizationListingType[];
 };
 
-const uuidPattern =
-	/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-
-/** A folder id goes as folderId; anything else is a path the API finds or creates. */
-export const folderTarget = (
-	folder: string | undefined,
-): { folderId?: string; folderPath?: string } => {
-	const trimmed = folder?.trim().replaceAll(/^\/+|\/+$/g, "");
-	if (!trimmed) return {};
-	return uuidPattern.test(trimmed)
-		? { folderId: trimmed }
-		: { folderPath: trimmed };
-};
-
-/** One file's options: its own, else the call's, else public fact. */
+/** One file's visibility: its own, else the call's, else public. */
 export const resolveUploadOptions = (
 	call: UploadOptionsType,
 	file: UploadOptionsType,
-) => {
-	const visibility = file.visibility ?? call.visibility ?? "public";
-	const grounding = file.grounding ?? call.grounding ?? "fact";
-	if (grounding === "context" && visibility === "private") {
-		throw new UploadRefusedError(
-			"grounding context makes a file public, so it cannot go with visibility private",
-		);
-	}
-	return {
-		...folderTarget(file.folder ?? call.folder),
-		isPublic: visibility === "public",
-		grounding,
-	};
-};
+) => ({
+	isPublic: (file.visibility ?? call.visibility ?? "public") === "public",
+});
 
 /** Lists and chooses projects, and uploads waiting files into one. */
 export const createUploader = ({
@@ -216,12 +211,65 @@ export const createUploader = ({
 				fileId: saved.id,
 				url: saved.url,
 				isPublic: saved.isPublic,
-				grounding: options.grounding,
 				...moved,
 			};
 		} catch (error: unknown) {
 			return { name: file.name, ok: false, error: describeError(error) };
 		}
+	};
+
+	const replaceOne = async (
+		target: UploadTargetType,
+		entry: ReplaceFileEntryType,
+	): Promise<ReplaceResultType> => {
+		try {
+			const bytes = await readUpload(folder, entry.name);
+			const replaced = await api.replaceFileContent(
+				target.organizationId,
+				target.projectId,
+				entry.fileId,
+				{ base64Content: bytes.toString("base64") },
+			);
+			const moved = await moveToSent(folder, entry.name, replaced.id).then(
+				(movedTo) => ({ movedTo }),
+				(error: unknown) => ({
+					moveError: `Replaced, but not moved to sent: ${describeError(error)}`,
+				}),
+			);
+			return {
+				name: entry.name,
+				ok: true,
+				fileId: replaced.id,
+				url: replaced.url,
+				...moved,
+			};
+		} catch (error: unknown) {
+			return {
+				name: entry.name,
+				ok: false,
+				fileId: entry.fileId,
+				error: describeError(error),
+			};
+		}
+	};
+
+	const replaceFiles = async (input: ReplaceFilesInputType) => {
+		if (input.files.length > uploadBatchMax) {
+			throw new UploadRefusedError(
+				`At most ${uploadBatchMax} files per call; this one names ${input.files.length}`,
+			);
+		}
+		const target = await resolveTarget(input.projectId);
+		const results: ReplaceResultType[] = [];
+		for (const entry of input.files) {
+			results.push(await replaceOne(target, entry));
+		}
+		return {
+			project: target,
+			replaced: results.filter((result) => result.ok).length,
+			failed: results.filter((result) => !result.ok).length,
+			results,
+		};
 	};
 
 	const uploadFiles = async (input: UploadFilesInputType) => {
@@ -243,7 +291,13 @@ export const createUploader = ({
 		};
 	};
 
-	return { listProjects, chooseProject, forgetProject, uploadFiles };
+	return {
+		listProjects,
+		chooseProject,
+		forgetProject,
+		uploadFiles,
+		replaceFiles,
+	};
 };
 
 export type UploaderType = ReturnType<typeof createUploader>;

@@ -34,6 +34,30 @@ export const apiContract = {
 		bodyFields: [],
 		requiredBodyFields: [],
 		response: {
+			apps: {
+				type: "array",
+				items: {
+					appType: {
+						type: "string",
+					},
+					id: {
+						type: "string",
+						format: "uuid",
+					},
+					organizationSlug: {
+						type: "string",
+					},
+					projectSlug: {
+						type: "string",
+					},
+					role: {
+						type: "string",
+					},
+					slug: {
+						type: "string",
+					},
+				},
+			},
 			createdAt: {
 				type: "string",
 				format: "date-time",
@@ -235,6 +259,9 @@ export const apiContract = {
 					mindEnabled: {
 						type: "boolean",
 					},
+					mindMonthlyBudgetCents: {
+						type: "integer",
+					},
 					name: {
 						type: "string",
 					},
@@ -283,12 +310,10 @@ export const apiContract = {
 			"content",
 			"description",
 			"filename",
-			"folderId",
-			"folderPath",
-			"grounding",
 			"isPublic",
 			"mimeType",
 			"permissionGroup",
+			"sourceUrl",
 			"title",
 		],
 		requiredBodyFields: ["filename"],
@@ -296,9 +321,57 @@ export const apiContract = {
 			filename: {
 				type: "string",
 			},
-			folderId: {
+			grounding: {
+				type: "string",
+			},
+			id: {
 				type: "string",
 				format: "uuid",
+			},
+			isPublic: {
+				type: "boolean",
+			},
+			mimeType: {
+				type: "string",
+			},
+			originalFilename: {
+				type: "string",
+			},
+			projectId: {
+				type: "string",
+				format: "uuid",
+			},
+			sizeBytes: {
+				type: "integer",
+			},
+			updatedAt: {
+				type: "string",
+				format: "date-time",
+			},
+			uploadedAt: {
+				type: "string",
+				format: "date-time",
+			},
+			uploadedBy: {
+				type: "string",
+				format: "uuid",
+			},
+			url: {
+				type: "string",
+				format: "uri",
+			},
+		},
+	},
+	replaceFileContent: {
+		method: "PUT",
+		path: "/organizations/{organizationId}/projects/{projectId}/files/{fileId}/content",
+		pathParams: ["organizationId", "projectId", "fileId"],
+		queryParams: [],
+		bodyFields: ["base64Content", "content"],
+		requiredBodyFields: [],
+		response: {
+			filename: {
+				type: "string",
 			},
 			grounding: {
 				type: "string",

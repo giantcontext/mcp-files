@@ -18,6 +18,8 @@ export const projectId = "22222222-2222-4222-8222-222222222222";
 export const secondProjectId = "33333333-3333-4333-8333-333333333333";
 export const validApiKey = `gct_${"a".repeat(64)}`;
 export const personEmail = "person@example.test";
+export const libraryFileId = "44444444-4444-4444-8444-444444444444";
+export const missingFileId = "66666666-6666-4666-8666-666666666666";
 
 export type RecordedRequestType = {
 	method: string;
@@ -144,12 +146,23 @@ export const createFakeGiantContext = () => {
 			return jsonResponse({
 				id,
 				url: `https://files.example.test/f/${id}`,
-				folderId: null,
 				isPublic: body.isPublic,
 			});
 		},
 	);
 
+	api(
+		"/organizations/:param/projects/:param/files/:param/content",
+		"PUT",
+		(_request, params) =>
+			params[2] === missingFileId
+				? jsonResponse({ message: "File not found" }, 404)
+				: jsonResponse({
+						id: params[2],
+						url: `https://files.example.test/f/${params[2]}`,
+						isPublic: true,
+					}),
+	);
 	route("POST", signInUrl, "/oauth/register", () =>
 		jsonResponse({ client_id: `client-${issued + 1}` }, 201),
 	);

@@ -30,18 +30,16 @@ export type MeType = { id: string; email: string; name?: string };
 export type SaveFileInputType = {
 	base64Content: string;
 	filename: string;
-	folderId?: string;
-	folderPath?: string;
 	title?: string;
 	description?: string;
 	isPublic: boolean;
-	grounding: "fact" | "context";
 };
+
+export type ReplaceFileInputType = { base64Content: string };
 
 export type SavedFileType = {
 	id: string;
 	url: string;
-	folderId: string | null;
 	isPublic: boolean;
 };
 
@@ -87,7 +85,7 @@ export const createGiantContextApi = ({
 	fetchImpl = fetch,
 }: GiantContextApiOptionsType) => {
 	const request = async <T>(
-		method: "GET" | "POST",
+		method: "GET" | "POST" | "PUT",
 		path: string,
 		options: {
 			query?: Record<string, string>;
@@ -150,6 +148,17 @@ export const createGiantContextApi = ({
 			request<SavedFileType>(
 				"POST",
 				`/organizations/${segment(organizationId)}/projects/${segment(projectId)}/files/save`,
+				{ body: data, timeoutMs: uploadTimeoutMs },
+			),
+		replaceFileContent: (
+			organizationId: string,
+			projectId: string,
+			fileId: string,
+			data: ReplaceFileInputType,
+		) =>
+			request<SavedFileType>(
+				"PUT",
+				`/organizations/${segment(organizationId)}/projects/${segment(projectId)}/files/${segment(fileId)}/content`,
 				{ body: data, timeoutMs: uploadTimeoutMs },
 			),
 	};

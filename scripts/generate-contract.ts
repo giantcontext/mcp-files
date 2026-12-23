@@ -22,6 +22,7 @@ const operationIds = [
 	"listMyOrganizations",
 	"listProjects",
 	"saveFile",
+	"replaceFileContent",
 ];
 
 const outputFile = path.join(
