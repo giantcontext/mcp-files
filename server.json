@@ -1,0 +1,38 @@
+{
+	"$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+	"name": "com.giantcontext/mcp-files",
+	"title": "Giant Context Files",
+	"description": "Upload files from your computer to Giant Context without passing them through the chat.",
+	"repository": {
+		"url": "https://github.com/giantcontext/mcp-files",
+		"source": "github"
+	},
+	"websiteUrl": "https://giantcontext.com/en/mcp",
+	"version": "1.0.0",
+	"packages": [
+		{
+			"registryType": "npm",
+			"identifier": "@giantcontext/mcp-files",
+			"version": "1.0.0",
+			"runtimeHint": "npx",
+			"transport": {
+				"type": "stdio"
+			},
+			"environmentVariables": [
+				{
+					"name": "GIANTCONTEXT_UPLOADS_FOLDER",
+					"description": "The folder files are uploaded from. Defaults to Giant Context Uploads in your home folder.",
+					"format": "filepath",
+					"isRequired": false
+				},
+				{
+					"name": "GIANTCONTEXT_API_KEY",
+					"description": "A Giant Context API key. Leave it out to sign in through the browser.",
+					"format": "string",
+					"isRequired": false,
+					"isSecret": true
+				}
+			]
+		}
+	]
+}

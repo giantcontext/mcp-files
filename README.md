@@ -1,5 +1,7 @@
 # Giant Context Files
 
+<!-- mcp-name: com.giantcontext/mcp-files -->
+
 Upload files from your computer to [Giant Context](https://giantcontext.com) by asking Claude. You put files in one folder, and Claude uploads them to a project's file library. Claude names the files and this server reads them from the folder, so an image or a PDF never has to pass through the chat.
 
 It is a free, open-source [MCP](https://modelcontextprotocol.io) server. It runs on your computer, as a Claude Desktop extension or in any MCP client, over stdio or Streamable HTTP.
@@ -216,7 +218,15 @@ Files go up public unless you ask otherwise. A public file is a fact: any websit
 - It sends each file to the Giant Context API over HTTPS, as the signed-in person. A file can be up to 20 MB, and one call can upload 50 files.
 - It keeps the browser sign-in and the chosen project in files only your user account can read.
 
-Giant Context's [privacy policy](https://giantcontext.com/en/privacy) covers the files once they are uploaded.
+## Privacy Policy
+
+The full policy is at [giantcontext.com/en/privacy](https://giantcontext.com/en/privacy). For this server:
+
+- **Collected:** the files you name in an upload, with any title and description, and the account you sign in with. The server has no analytics of its own.
+- **Used for:** storing the files in your project's library. Giant Context reads text from documents and describes images so the library can be searched.
+- **Shared with:** Google Cloud, which hosts the files, and the AI providers the policy names, which process them. Anyone with a public file's address can open it.
+- **Kept:** until you delete the file. A deleted file stays in the trash for up to 30 days, and backups clear within 120 days.
+- **Contact:** privacy@giantcontext.com
 
 ## How signing in works
 
@@ -227,6 +237,7 @@ With an API key, the server exchanges the key at `POST /auth/token` for an hour-
 ## Development
 
 ```bash
+pnpm stamp:version      # copies package.json's version into the other manifests
 pnpm install
 pnpm build              # dist/index.js, one file with its dependencies bundled
 pnpm test               # vitest
@@ -245,6 +256,9 @@ pnpm generate:contract  # rewrites the API contract the tests check calls agains
 | `src/api.ts` | The Giant Context API calls |
 | `src/auth/` | The API key and browser sign-ins |
 | `manifest.json` | The Claude Desktop extension |
+| `server.json` | The MCP Registry entry |
+| `.claude-plugin/`, `.cursor-plugin/`, `skills/` | The plugin for Claude Code, Cowork, Cursor and Grok |
+| `logo.png`, `favicon.ico` | Artwork for directory listings |
 
 `generate:contract` reads the API's OpenAPI spec from `GIANTCONTEXT_API_URL` (default `http://127.0.0.1:5175`) at `/docs/json`, or from the file `OPENAPI_SPEC_FILE` names. The contract test runs each API call the server makes against that record, so a change in the API's routes fails the test before it fails an upload.
 

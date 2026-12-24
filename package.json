@@ -1,6 +1,7 @@
 {
   "name": "@giantcontext/mcp-files",
-  "version": "2026.12.267",
+  "version": "2026.12.268",
+  "mcpName": "com.giantcontext/mcp-files",
   "type": "module",
   "description": "An MCP server that uploads files from your computer to Giant Context, without passing them through the chat",
   "license": "MIT",
@@ -13,8 +14,11 @@
   "bugs": "https://github.com/giantcontext/mcp-files/issues",
   "keywords": [
     "mcp",
+    "mcp-server",
+    "model-context-protocol",
     "mcpb",
     "claude",
+    "claude-code",
     "claude-desktop",
     "giantcontext",
     "upload",
@@ -36,6 +40,7 @@
     "build": "tsup src/index.ts --format esm --target node20 --clean",
     "pack:mcpb": "pnpm build && mcpb pack . dist/giantcontext-files.mcpb",
     "generate:contract": "tsx scripts/generate-contract.ts && prettier --write src/__unit__/api-contract.generated.ts",
+    "stamp:version": "node scripts/stamp-version.mjs",
     "format": "prettier --write --cache src/ scripts/",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
