@@ -6,3 +6,11 @@ dist/*.mcpb
 tsconfig.json
 .tsbuildinfo
 .mcpbignore
+.claude-plugin/
+.cursor-plugin/
+skills/
+server.json
+llms-install.md
+logo.png
+favicon.ico
+glama.json

@@ -1,0 +1,24 @@
+{
+	"name": "giantcontext-files",
+	"displayName": "Giant Context Files",
+	"version": "2026.12.267",
+	"description": "Upload files from your computer to Giant Context without passing them through the chat.",
+	"author": {
+		"name": "Giant Context",
+		"url": "https://giantcontext.com"
+	},
+	"homepage": "https://giantcontext.com/en/mcp",
+	"repository": "https://github.com/giantcontext/mcp-files",
+	"license": "MIT",
+	"keywords": ["giant-context", "upload", "files", "images", "website"],
+	"icon": "./logo.png",
+	"documentationUrl": "https://github.com/giantcontext/mcp-files#readme",
+	"supportUrl": "https://github.com/giantcontext/mcp-files/issues",
+	"privacyPolicyUrl": "https://giantcontext.com/en/privacy",
+	"mcpServers": {
+		"giantcontext-files": {
+			"command": "npx",
+			"args": ["-y", "@giantcontext/mcp-files@2026.12.267"]
+		}
+	}
+}

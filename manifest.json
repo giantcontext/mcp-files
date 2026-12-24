@@ -2,7 +2,7 @@
   "manifest_version": "0.3",
   "name": "giantcontext-files",
   "display_name": "Giant Context Files",
-  "version": "2026.12.267",
+  "version": "2026.12.268",
   "description": "Upload files from your computer to Giant Context without passing them through the chat.",
   "long_description": "Drop files into your Giant Context Uploads folder and ask Claude to upload them to a project. Claude names the files, and this extension reads them from the folder and sends them to the project's file library, so a large image or PDF never has to fit in a chat. It reads nothing outside that folder.\n\nTell Claude which project your uploads go into once, and later uploads go there without asking.\n\nThe first upload asks you to sign in with your Giant Context account in the browser. To use an API key instead, paste one in the settings.",
   "author": {
