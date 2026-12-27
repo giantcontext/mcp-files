@@ -22,11 +22,10 @@ import { describeError, log } from "./log";
 import type { FilesServiceType } from "./server";
 import type { IncomingMessage, ServerResponse } from "node:http";
 
-/** The one path the HTTP transport answers on. */
+// The one path the HTTP transport answers on.
 export const mcpPath = "/mcp";
 
 export type HttpServerHandleType = {
-	/** The address an MCP client connects to. */
 	url: string;
 	close: () => Promise<void>;
 };
@@ -50,7 +49,7 @@ const sendJsonRpcError = (
 	);
 };
 
-/** Why a request is refused before any tool sees it, or undefined to serve it. */
+// Why a request is refused before any tool sees it, or undefined to serve it.
 export const refusalOf = (
 	request: IncomingMessage,
 	port: number,
@@ -98,7 +97,7 @@ const serveRequest = async (
 	await transport.handleRequest(request, response);
 };
 
-/** Serves MCP at http://127.0.0.1:<port>/mcp until closed. Port 0 picks a free one. */
+// Serves MCP at http://127.0.0.1:<port>/mcp until closed. Port 0 picks a free one.
 export const serveHttp = async ({
 	service,
 	port,

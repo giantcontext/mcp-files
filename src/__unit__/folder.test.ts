@@ -37,12 +37,16 @@ afterEach(async () => {
 });
 
 describe("checkUploadName", () => {
-	it.each(["", "../secret.txt", "a/b.png", "a\\b.png", ".hidden", "sent"])(
-		"refuses %j",
-		(name) => {
-			expect(() => checkUploadName(name)).toThrow(UploadRefusedError);
-		},
-	);
+	it.each([
+		"",
+		"../secret.txt",
+		"a/b.png",
+		String.raw`a\b.png`,
+		".hidden",
+		"sent",
+	])("refuses %j", (name) => {
+		expect(() => checkUploadName(name)).toThrow(UploadRefusedError);
+	});
 
 	it("accepts a plain file name with spaces", () => {
 		expect(() => checkUploadName("Hero image 2.png")).not.toThrow();
@@ -54,7 +58,7 @@ describe("listUploads", () => {
 		await writeFile(path.join(folder, "newer.png"), "new");
 		await writeFile(path.join(folder, "older.png"), "old");
 		await writeFile(path.join(folder, ".DS_Store"), "x");
-		await utimes(path.join(folder, "older.png"), 1_000, 1_000);
+		await utimes(path.join(folder, "older.png"), 1000, 1000);
 		await mkdir(path.join(folder, "sent"), { recursive: true });
 		await writeFile(path.join(folder, "sent", "done.png"), "done");
 

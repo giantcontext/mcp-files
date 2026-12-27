@@ -14,7 +14,7 @@ import {
 } from "node:fs";
 import path from "node:path";
 
-/** The file's value; a missing or unreadable file counts as none. */
+// The file's value; a missing or unreadable file counts as none.
 export const readPrivateJson = <T>(file: string): T | undefined => {
 	if (!existsSync(file)) return undefined;
 	try {
@@ -24,7 +24,7 @@ export const readPrivateJson = <T>(file: string): T | undefined => {
 	}
 };
 
-/** Writes the value 0600 inside a 0700 directory, tightening a file that already existed. */
+// Writes the value 0600 inside a 0700 directory, tightening a file that already existed.
 export const writePrivateJson = (file: string, value: unknown): void => {
 	mkdirSync(path.dirname(file), { recursive: true, mode: 0o700 });
 	writeFileSync(file, `${JSON.stringify(value, null, "\t")}\n`, {

@@ -81,7 +81,7 @@ const operations = Object.entries(apiContract) as [
 	OperationContractType,
 ][];
 
-/** The paths of every value left undefined, which is a field the contract does not promise. */
+// The paths of every value left undefined, which is a field the contract does not promise.
 const undefinedPaths = (value: unknown, at = "result"): string[] => {
 	if (value === undefined) return [at];
 	if (Array.isArray(value)) {

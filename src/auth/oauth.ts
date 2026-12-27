@@ -33,25 +33,24 @@ const scope = "mcp:tools";
 const refreshMarginSeconds = 60;
 const signInTimeoutMs = 10 * 60 * 1000;
 
+// expiresAt is in seconds since the epoch.
 export type OAuthSessionType = {
 	clientId: string;
 	redirectUri: string;
 	refreshToken?: string;
 	accessToken?: string;
-	/** Seconds since the epoch. */
 	expiresAt?: number;
 };
 
+// `completed` settles once the browser's code is exchanged, or the sign-in fails or times out.
 export type SignInType = {
-	/** The authorization page, for a person whose browser did not open. */
 	url: string;
-	/** Settles once the browser's code is exchanged, or when the sign-in fails or times out. */
 	completed: Promise<void>;
 };
 
+// signIn opens the sign-in page in the browser, or answers the one already open.
 export type OAuthCredentialsType = CredentialsType & {
 	kind: "oauth";
-	/** Opens the sign-in page in the browser, or answers the one already open. */
 	signIn: () => Promise<SignInType>;
 	signOut: () => Promise<void>;
 	isSignedIn: () => boolean;
@@ -75,7 +74,7 @@ type TokenBodyType = {
 export const sessionPath = (configDir: string): string =>
 	path.join(configDir, "oauth-session.json");
 
-/** The stored session; an unreadable file counts as signed out. */
+// The stored session; an unreadable file counts as signed out.
 export const readSession = (configDir: string): OAuthSessionType | undefined =>
 	readPrivateJson<OAuthSessionType>(sessionPath(configDir));
 
@@ -103,7 +102,7 @@ const reply = (
 	response.end(resultPage(title, message));
 };
 
-/** The token fields of a session, keeping the old refresh token when none came back. */
+// The token fields of a session, keeping the old refresh token when none came back.
 const tokenFields = (
 	body: TokenBodyType,
 	previousRefreshToken?: string,
@@ -113,7 +112,7 @@ const tokenFields = (
 	expiresAt: nowSeconds() + (body.expires_in ?? 3600),
 });
 
-/** Credentials from a browser sign-in, refreshed from the stored session as needed. */
+// Credentials from a browser sign-in, refreshed from the stored session as needed.
 export const createOAuthCredentials = ({
 	signInUrl,
 	configDir,
@@ -206,7 +205,7 @@ export const createOAuthCredentials = ({
 		);
 	};
 
-	/** Waits for the browser's redirect, which carries the code or the reason there is none. */
+	// Waits for the browser's redirect, which carries the code or the reason there is none.
 	const awaitCallback = (
 		server: Server,
 		session: Pick<OAuthSessionType, "clientId" | "redirectUri">,
@@ -214,7 +213,6 @@ export const createOAuthCredentials = ({
 		verifier: string,
 	): Promise<void> =>
 		new Promise((resolve, reject) => {
-			let timer: NodeJS.Timeout | undefined;
 			const finish = (error?: Error): void => {
 				clearTimeout(timer);
 				server.close();
@@ -222,7 +220,7 @@ export const createOAuthCredentials = ({
 				if (error) reject(error);
 				else resolve();
 			};
-			timer = setTimeout(
+			const timer = setTimeout(
 				() =>
 					finish(
 						new Error(
@@ -271,8 +269,8 @@ export const createOAuthCredentials = ({
 					);
 					return;
 				}
-				exchangeCode(session, code, verifier).then(
-					() => {
+				exchangeCode(session, code, verifier)
+					.then(() => {
 						reply(
 							response,
 							200,
@@ -280,14 +278,13 @@ export const createOAuthCredentials = ({
 							"You can close this tab and go back to Claude.",
 						);
 						finish();
-					},
-					(error: unknown) => {
+					})
+					.catch((error: unknown) => {
 						reply(response, 502, "Sign-in failed", describeError(error));
 						finish(
 							error instanceof Error ? error : new Error(String(error)),
 						);
-					},
-				);
+					});
 			});
 		});
 

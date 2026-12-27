@@ -11,7 +11,7 @@
 
 import type { CredentialsType } from "./auth/types";
 
-/** A 20 MB file is about 27 MB on the wire, which takes minutes on a home connection. */
+// A 20 MB file is about 27 MB on the wire, which takes minutes on a home connection.
 const uploadTimeoutMs = 10 * 60 * 1000;
 const readTimeoutMs = 30_000;
 const pageSize = 100;
@@ -61,7 +61,7 @@ const messageOf = (body: string): string => {
 	return typeof message === "string" ? message : body.slice(0, 500);
 };
 
-/** A refusal from the API, with its status and the message it sent. */
+// A refusal from the API, with its status and the message it sent.
 export class ApiError extends Error {
 	readonly status: number;
 
@@ -78,7 +78,7 @@ export type GiantContextApiOptionsType = {
 	fetchImpl?: typeof fetch;
 };
 
-/** The API client: a bearer token on every call, and a refused token dropped so the next call fetches another. */
+// The API client: a bearer token on every call, and a refused token dropped so the next call fetches another.
 export const createGiantContextApi = ({
 	apiUrl,
 	credentials,
@@ -119,7 +119,7 @@ export const createGiantContextApi = ({
 		return (await response.json()) as T;
 	};
 
-	/** Every page of a list route. */
+	// Every page of a list route.
 	const listAll = async <T>(path: string): Promise<T[]> => {
 		const items: T[] = [];
 		for (let page = 1; ; page += 1) {
