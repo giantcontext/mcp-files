@@ -16,7 +16,7 @@ import path from "node:path";
 
 export const defaultApiUrl = "https://api.giantcontext.com";
 
-/** The OAuth server, which is the hosted MCP server's origin. */
+// The OAuth server, which is the hosted MCP server's origin.
 export const defaultSignInUrl = "https://mcp.giantcontext.com";
 
 export const defaultUploadsFolder = path.join(
@@ -30,26 +30,23 @@ export const defaultConfigDir = path.join(
 	"giantcontext-mcp-files",
 );
 
-/** The Streamable HTTP port when none is set. */
+// The Streamable HTTP port when none is set.
 export const defaultPort = 8740;
 
 export type TransportType = "stdio" | "http";
 
+// Without an apiKey (a gct_ key) the server signs in with OAuth; http listens on loopback only.
 export type ServerConfigType = {
-	/** stdio for a client that starts the server; http for one that connects to it on this computer. */
 	transport: TransportType;
-	/** The loopback port the http transport listens on. */
 	port: number;
 	apiUrl: string;
 	signInUrl: string;
-	/** A gct_ key. Without one the server signs in with OAuth. */
 	apiKey?: string;
 	uploadsFolder: string;
-	/** Where the OAuth session is kept, readable only by this user. */
 	configDir: string;
 };
 
-/** Claude Desktop passes an optional field left empty as its unreplaced placeholder. */
+// Claude Desktop passes an optional field left empty as its unreplaced placeholder.
 const settingOf = (value: string | undefined): string | undefined => {
 	const trimmed = value?.trim();
 	if (!trimmed || trimmed.startsWith("${")) return undefined;
@@ -80,7 +77,7 @@ const portOf = (value: string | undefined): number => {
 	return port;
 };
 
-/** The settings, with `--http` and `--port <n>` on the command line over the environment. */
+// The settings, with `--http` and `--port <n>` on the command line over the environment.
 export const readConfig = (
 	env: NodeJS.ProcessEnv = process.env,
 	argv: string[] = [],

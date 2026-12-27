@@ -24,7 +24,7 @@ export type ApiKeyCredentialsOptionsType = {
 
 type ExchangedTokenType = { token: string; expiresAt: string };
 
-/** Credentials from an API key: one exchange at a time, repeated five minutes before the JWT expires. */
+// Credentials from an API key: one exchange at a time, repeated five minutes before the JWT expires.
 export const createApiKeyCredentials = ({
 	apiKey,
 	apiUrl,

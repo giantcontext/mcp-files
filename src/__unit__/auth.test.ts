@@ -141,17 +141,15 @@ describe("OAuth credentials", () => {
 		expect(readSession(configDir)?.refreshToken).toBe("oauth-refresh-1");
 	});
 
-	it.skipIf(process.platform === "win32")(
-		"keeps the session in a file only this user can read",
-		async () => {
-			const credentials = createCredentials();
-			const signIn = await credentials.signIn();
-			await fake.approve(signIn.url);
-			await signIn.completed;
+	// Mode bits are POSIX; the suite runs on macOS and Linux, and nowhere it runs skips this.
+	it("keeps the session in a file only this user can read", async () => {
+		const credentials = createCredentials();
+		const signIn = await credentials.signIn();
+		await fake.approve(signIn.url);
+		await signIn.completed;
 
-			expect((await stat(sessionPath(configDir))).mode & 0o777).toBe(0o600);
-		},
-	);
+		expect((await stat(sessionPath(configDir))).mode & 0o777).toBe(0o600);
+	});
 
 	it("answers the sign-in already open rather than opening a second", async () => {
 		const credentials = createCredentials();

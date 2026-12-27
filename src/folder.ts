@@ -28,21 +28,23 @@ import path from "node:path";
 
 export const sentFolderName = "sent";
 
-/** saveFile takes 30 MB of JSON, which holds 20 MB of file once base64 adds its third. */
+// saveFile takes 30 MB of JSON, which holds 20 MB of file once base64 adds its third.
 export const uploadMaxBytes = 20 * 1024 * 1024;
 
-/** A refusal decided on this computer, before anything is sent. */
-export class UploadRefusedError extends Error {}
+// A refusal decided on this computer, before anything is sent.
+export class UploadRefusedError extends Error {
+	override name = "UploadRefusedError";
+}
 
+// `refused` is why the file cannot go up, absent when it can.
 export type WaitingUploadType = {
 	name: string;
 	sizeBytes: number;
 	modifiedAt: string;
-	/** Why the file cannot go up, when it cannot. */
 	refused?: string;
 };
 
-/** Windows has no O_NOFOLLOW; the real-path comparison still refuses a link there. */
+// Windows has no O_NOFOLLOW; the real-path comparison still refuses a link there.
 const noFollow = constants.O_NOFOLLOW ?? 0;
 
 const isSamePath = (a: string, b: string): boolean =>
@@ -51,7 +53,7 @@ const isSamePath = (a: string, b: string): boolean =>
 const hasErrorCode = (error: unknown, code: string): boolean =>
 	(error as { code?: string }).code === code;
 
-/** Throws when a name could reach outside the folder: a separator, a parent step, a leading dot or the sent folder. */
+// Throws when a name could reach outside the folder: a separator, a parent step, a leading dot or the sent folder.
 export const checkUploadName = (name: string): void => {
 	if (
 		!name ||
@@ -67,7 +69,7 @@ export const checkUploadName = (name: string): void => {
 	}
 };
 
-/** Creates the folder and its sent folder when missing, so a person has somewhere to drop files. */
+// Creates the folder and its sent folder when missing, so a person has somewhere to drop files.
 export const ensureUploadsFolder = async (folder: string): Promise<void> => {
 	await mkdir(path.join(folder, sentFolderName), { recursive: true });
 };
@@ -80,7 +82,7 @@ const refusalOf = (isLink: boolean, sizeBytes: number): string | undefined => {
 	return undefined;
 };
 
-/** What is waiting, oldest first. Hidden files and the sent folder are left out. */
+// What is waiting, oldest first. Hidden files and the sent folder are left out.
 export const listUploads = async (
 	folder: string,
 ): Promise<WaitingUploadType[]> => {
@@ -105,7 +107,7 @@ export const listUploads = async (
 		.map(({ modifiedMs: _modifiedMs, ...upload }) => upload);
 };
 
-/** Read one waiting file, refusing anything that is not a plain file directly in the folder. */
+// Read one waiting file, refusing anything that is not a plain file directly in the folder.
 export const readUpload = async (
 	folder: string,
 	name: string,
@@ -147,7 +149,7 @@ export const readUpload = async (
 	}
 };
 
-/** Move an uploaded file into sent/, named with its file id. Answers its path inside the folder. */
+// Move an uploaded file into sent/, named with its file id. Answers its path inside the folder.
 export const moveToSent = async (
 	folder: string,
 	name: string,

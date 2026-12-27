@@ -2,7 +2,7 @@
   "manifest_version": "0.3",
   "name": "giantcontext-files",
   "display_name": "Giant Context Files",
-  "version": "2026.12.268",
+  "version": "2026.12.272",
   "description": "Upload files from your computer to Giant Context without passing them through the chat.",
   "long_description": "Drop files into your Giant Context Uploads folder and ask Claude to upload them to a project. Claude names the files, and this extension reads them from the folder and sends them to the project's file library, so a large image or PDF never has to fit in a chat. It reads nothing outside that folder.\n\nTell Claude which project your uploads go into once, and later uploads go there without asking.\n\nThe first upload asks you to sign in with your Giant Context account in the browser. To use an API key instead, paste one in the settings.",
   "author": {
@@ -32,35 +32,35 @@
   },
   "tools": [
     {
-      "name": "list_uploads",
+      "name": "listUploads",
       "description": "List the files waiting in the uploads folder"
     },
     {
-      "name": "open_uploads_folder",
+      "name": "openUploadsFolder",
       "description": "Open the uploads folder in Finder or File Explorer"
     },
     {
-      "name": "list_projects",
+      "name": "listProjects",
       "description": "List the Giant Context projects you can upload into"
     },
     {
-      "name": "choose_project",
+      "name": "chooseProject",
       "description": "Choose the project your uploads go into"
     },
     {
-      "name": "upload_files",
+      "name": "uploadFiles",
       "description": "Upload files from the uploads folder to a project's file library"
     },
     {
-      "name": "replace_files",
+      "name": "replaceFiles",
       "description": "Replace files already in a project's file library, keeping their ids"
     },
     {
-      "name": "sign_in",
+      "name": "signIn",
       "description": "Sign in to Giant Context, or say who is signed in"
     },
     {
-      "name": "sign_out",
+      "name": "signOut",
       "description": "Sign this computer out of Giant Context"
     }
   ],

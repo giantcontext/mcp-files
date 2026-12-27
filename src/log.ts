@@ -9,7 +9,7 @@
 
 type LogLevelType = "info" | "warn" | "error";
 
-/** Writes one JSON line to standard error. */
+// Writes one JSON line to standard error.
 export const log = (
 	level: LogLevelType,
 	message: string,
@@ -20,6 +20,6 @@ export const log = (
 	);
 };
 
-/** An unknown thrown value as a sentence a person can read. */
+// An unknown thrown value as a sentence a person can read.
 export const describeError = (error: unknown): string =>
 	error instanceof Error ? error.message : String(error);

@@ -36,13 +36,13 @@ type HandlerType = (
 type RouteType = { method: string; pattern: RegExp; handler: HandlerType };
 
 export const jsonResponse = (body: unknown, status = 200): Response =>
-	new Response(JSON.stringify(body), {
+	Response.json(body, {
 		status,
 		headers: { "content-type": "application/json" },
 	});
 
 const escapeRegExp = (text: string): string =>
-	text.replaceAll(/[.*+?^${}()|[\]\\]/g, "\\$&");
+	text.replaceAll(/[.*+?^${}()|[\]\\]/g, String.raw`\$&`);
 
 const routePattern = (origin: string, path: string): RegExp =>
 	new RegExp(
@@ -213,7 +213,7 @@ export const createFakeGiantContext = () => {
 		return jsonResponse({ message: `No route ${method} ${address}` }, 404);
 	};
 
-	/** Plays the person allowing access: issues a code and follows the redirect to the loopback server. */
+	// Plays the person allowing access: issues a code and follows the redirect to the loopback server.
 	const approve = async (authorizationUrl: string): Promise<Response> => {
 		const params = new URL(authorizationUrl).searchParams;
 		const code = `code-${codes.size + 1}`;
@@ -227,7 +227,7 @@ export const createFakeGiantContext = () => {
 		return fetch(redirect);
 	};
 
-	/** Plays the person refusing access on the consent page. */
+	// Plays the person refusing access on the consent page.
 	const deny = async (authorizationUrl: string): Promise<Response> => {
 		const params = new URL(authorizationUrl).searchParams;
 		const redirect = new URL(params.get("redirect_uri") ?? "");

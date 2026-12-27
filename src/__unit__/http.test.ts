@@ -32,7 +32,7 @@ const connectClient = async (): Promise<Client> => {
 	return client;
 };
 
-/** A raw request, for headers fetch will not let a caller set. */
+// A raw request, for headers fetch will not let a caller set.
 const rawRequest = (
 	method: string,
 	pathname: string,
@@ -88,12 +88,12 @@ afterEach(async () => {
 describe("the HTTP transport", () => {
 	it("serves the tools at /mcp on 127.0.0.1", async () => {
 		const client = await connectClient();
-		await client.callTool({ name: "open_uploads_folder", arguments: {} });
+		await client.callTool({ name: "openUploadsFolder", arguments: {} });
 		await writeFile(path.join(uploadsFolder, "a.png"), "a");
 
 		const { tools } = await client.listTools();
 		const listing = await client.callTool({
-			name: "list_uploads",
+			name: "listUploads",
 			arguments: {},
 		});
 
@@ -106,8 +106,8 @@ describe("the HTTP transport", () => {
 		const first = await connectClient();
 		const second = await connectClient();
 
-		await first.callTool({ name: "list_projects", arguments: {} });
-		await second.callTool({ name: "list_projects", arguments: {} });
+		await first.callTool({ name: "listProjects", arguments: {} });
+		await second.callTool({ name: "listProjects", arguments: {} });
 
 		const exchanges = fake.requests.filter(
 			(request) => request.url.pathname === "/auth/token",

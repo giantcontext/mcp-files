@@ -22,4 +22,4 @@ Optional environment variables:
 - `GIANTCONTEXT_UPLOADS_FOLDER`: the folder to upload from. The default is `Giant Context Uploads` in the home folder.
 - `GIANTCONTEXT_API_KEY`: a Giant Context API key, for a computer with no browser.
 
-To check the install, call `list_uploads`. It works without signing in and returns the folder path and the files waiting in it.
+To check the install, call `listUploads`. It works without signing in and returns the folder path and the files waiting in it.

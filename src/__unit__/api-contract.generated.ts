@@ -313,6 +313,7 @@ export const apiContract = {
 			"isPublic",
 			"mimeType",
 			"permissionGroup",
+			"savedBy",
 			"sourceUrl",
 			"title",
 		],

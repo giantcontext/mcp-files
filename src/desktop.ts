@@ -17,7 +17,7 @@ const openerFor = (target: string): [string, string[]] => {
 	return ["xdg-open", [target]];
 };
 
-/** Opens the target and returns once the opener has started, without waiting for it to exit. */
+// Opens the target and returns once the opener has started, without waiting for it to exit.
 export const openOnDesktop: OpenTargetType = (target) =>
 	new Promise((resolve, reject) => {
 		const [command, args] = openerFor(target);

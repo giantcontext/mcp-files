@@ -11,7 +11,7 @@ import type { AddressInfo } from "node:net";
 
 export const loopbackHost = "127.0.0.1";
 
-/** Starts listening and answers the bound port, which differs from the one asked for when that was 0. */
+// Starts listening and answers the bound port, which differs from the one asked for when that was 0.
 export const listenOnLoopback = (
 	server: Server,
 	port: number,

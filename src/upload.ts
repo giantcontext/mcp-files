@@ -23,7 +23,7 @@ import {
 import type { GiantContextApiType, ProjectType } from "./api";
 import type { UploadTargetType } from "./project";
 
-/** The most files one upload call names. */
+// The most files one upload call names.
 export const uploadBatchMax = 50;
 
 export type UploadOptionsType = {
@@ -36,8 +36,8 @@ export type UploadFileInputType = UploadOptionsType & {
 	description?: string;
 };
 
+// Without a projectId the upload goes into the chosen project.
 export type UploadFilesInputType = UploadOptionsType & {
-	/** The chosen project when omitted. */
 	projectId?: string;
 	files: UploadFileInputType[];
 };
@@ -56,12 +56,11 @@ export type UploadResultType =
 
 export type ReplaceFileEntryType = {
 	name: string;
-	/** The id of the file in the library that the waiting file replaces. */
 	fileId: string;
 };
 
+// Without a projectId the replacement goes into the chosen project.
 export type ReplaceFilesInputType = {
-	/** The chosen project when omitted. */
 	projectId?: string;
 	files: ReplaceFileEntryType[];
 };
@@ -83,13 +82,13 @@ export type OrganizationListingType = {
 	projects: Pick<ProjectType, "id" | "name" | "slug">[];
 };
 
+// `chosen` is the project uploads go into when a call names none.
 export type ProjectListingType = {
-	/** The project uploads go into when a call names none. */
 	chosen: UploadTargetType | null;
 	organizations: OrganizationListingType[];
 };
 
-/** One file's visibility: its own, else the call's, else public. */
+// One file's visibility: its own, else the call's, else public.
 export const resolveUploadOptions = (
 	call: UploadOptionsType,
 	file: UploadOptionsType,
@@ -97,7 +96,7 @@ export const resolveUploadOptions = (
 	isPublic: (file.visibility ?? call.visibility ?? "public") === "public",
 });
 
-/** Lists and chooses projects, and uploads waiting files into one. */
+// Lists and chooses projects, and uploads waiting files into one.
 export const createUploader = ({
 	api,
 	folder,
@@ -105,12 +104,11 @@ export const createUploader = ({
 }: {
 	api: GiantContextApiType;
 	folder: string;
-	/** Where the chosen project is kept. */
 	configDir: string;
 }) => {
 	const targets = new Map<string, UploadTargetType>();
 
-	/** Lists every organization's projects, organization by organization, since GET /me leaves out projects an owner reaches without a membership. */
+	// Lists every organization's projects, organization by organization, since GET /me leaves out projects an owner reaches without a membership.
 	const listOrganizations = async (): Promise<OrganizationListingType[]> => {
 		const organizations = await api.listOrganizations();
 		const listing: OrganizationListingType[] = [];
@@ -153,7 +151,7 @@ export const createUploader = ({
 		return target;
 	};
 
-	/** The named project, else the chosen one, else the account's only project. */
+	// The named project, else the chosen one, else the account's only project.
 	const resolveTarget = async (
 		projectId: string | undefined,
 	): Promise<UploadTargetType> => {

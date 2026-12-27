@@ -13,7 +13,7 @@ import path from "node:path";
 
 import { readPrivateJson, writePrivateJson } from "./private-file";
 
-/** A project and the organization it belongs to, which every upload route names. */
+// A project and the organization it belongs to, which every upload route names.
 export type UploadTargetType = {
 	organizationId: string;
 	organizationName: string;

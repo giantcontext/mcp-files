@@ -199,14 +199,14 @@ On the command line, `--http` and `--port <n>` take precedence over `GIANTCONTEX
 
 | Tool | Does |
 |---|---|
-| `list_uploads` | Lists the files waiting in the uploads folder, oldest first, and says why any of them cannot go up |
-| `open_uploads_folder` | Opens the uploads folder in Finder or File Explorer |
-| `list_projects` | Lists the projects you can upload into, by organization, and which one is chosen |
-| `choose_project` | Chooses the project uploads go into from this computer, kept until you choose another |
-| `upload_files` | Uploads named files into the chosen project's library, or into a project the call names, with visibility for the call or for each file |
-| `replace_files` | Puts named files in place of files already in the library, each by its id: a file keeps its id, and every page that prints it is republished with the new one |
-| `sign_in` | Says who uploads go in as, or opens the sign-in page |
-| `sign_out` | Signs this computer out, revokes its access and forgets the chosen project |
+| `listUploads` | Lists the files waiting in the uploads folder, oldest first, and says why any of them cannot go up |
+| `openUploadsFolder` | Opens the uploads folder in Finder or File Explorer |
+| `listProjects` | Lists the projects you can upload into, by organization, and which one is chosen |
+| `chooseProject` | Chooses the project uploads go into from this computer, kept until you choose another |
+| `uploadFiles` | Uploads named files into the chosen project's library, or into a project the call names, with visibility for the call or for each file |
+| `replaceFiles` | Puts named files in place of files already in the library, each by its id: a file keeps its id, and every page that prints it is republished with the new one |
+| `signIn` | Says who uploads go in as, or opens the sign-in page |
+| `signOut` | Signs this computer out, revokes its access and forgets the chosen project |
 
 A replacement must be the same type as the file it replaces, a PNG for a PNG. Its address changes with it, so no browser or cache keeps showing the old one, and an image is described again for its alt text, title and caption.
 

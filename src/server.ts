@@ -36,23 +36,23 @@ import type { ServerConfigType } from "./config";
 import type { OpenTargetType } from "./desktop";
 import type { CallToolResult } from "@modelcontextprotocol/sdk/types.js";
 
-/** Under the 60 seconds an MCP client commonly allows a call. */
+// Under the 60 seconds an MCP client commonly allows a call.
 const defaultSignInWaitMs = 40_000;
 
 const instructions = `Giant Context Files puts files from a folder on this computer into a Giant Context project's file library.
 
 The person drops files into the uploads folder. List what is waiting, then upload files by name; the server reads each file itself, so never put a file's contents in a call. To update a file already in the library, such as a newer screenshot, replace it rather than uploading a copy: it keeps its id, so every page printing it shows the new one. Uploads go into the chosen project unless a call names another. When none is chosen and the account sees several, ask the person which one and choose it, so later uploads go there without asking. Uploads go in as the signed-in person. When no one is signed in, the first call that needs an account opens Giant Context's sign-in page in the browser.`;
 
+// signInWaitMs is how long a call waits for a browser sign-in before answering with the link.
 export type FilesServiceOptionsType = {
 	config: ServerConfigType;
 	fetchImpl?: typeof fetch;
 	openTarget?: OpenTargetType;
-	/** How long a call waits for a browser sign-in before answering with the link. */
 	signInWaitMs?: number;
 };
 
+// createServer makes one McpServer per connection, all over the shared account.
 export type FilesServiceType = {
-	/** A new McpServer over the shared account, for one connection. */
 	createServer: () => McpServer;
 };
 
@@ -63,7 +63,7 @@ const textResult = (text: string): CallToolResult => ({
 const jsonResult = (value: unknown): CallToolResult =>
 	textResult(JSON.stringify(value, null, 2));
 
-/** Whether the promise settled within the wait; a rejection still throws. */
+// Whether the promise settled within the wait; a rejection still throws.
 const settlesWithin = async (
 	promise: Promise<void>,
 	waitMs: number,
@@ -103,7 +103,7 @@ const createCredentials = (
 
 const visibilityOption = z.enum(["public", "private"]).optional();
 
-/** Signs in once and serves any number of connections from that one account. */
+// Signs in once and serves any number of connections from that one account.
 export const createFilesService = (
 	options: FilesServiceOptionsType,
 ): FilesServiceType => {
@@ -123,7 +123,7 @@ export const createFilesService = (
 		configDir: config.configDir,
 	});
 
-	/** Runs a call that needs an account, signing in through the browser first when no one is. */
+	// Runs a call that needs an account, signing in through the browser first when no one is.
 	const withAccount = async (
 		run: () => Promise<unknown>,
 	): Promise<CallToolResult> => {
@@ -155,7 +155,7 @@ export const createFilesService = (
 		);
 
 		server.registerTool(
-			"list_uploads",
+			"listUploads",
 			{
 				title: "List waiting uploads",
 				description: `List the files waiting in the uploads folder on this computer (${folder}), oldest first, with each one's size and age. A file that cannot go up says why: a link to another file, over 20 MB, or empty. Files already uploaded sit in the folder's sent folder and are not listed.`,
@@ -165,7 +165,7 @@ export const createFilesService = (
 		);
 
 		server.registerTool(
-			"open_uploads_folder",
+			"openUploadsFolder",
 			{
 				title: "Open the uploads folder",
 				description: `Open the uploads folder (${folder}) in Finder or File Explorer, so the person can drag files into it. A file has to be in this folder before it can be uploaded.`,
@@ -184,7 +184,7 @@ export const createFilesService = (
 		);
 
 		server.registerTool(
-			"list_projects",
+			"listProjects",
 			{
 				title: "List Giant Context projects",
 				description:
@@ -195,7 +195,7 @@ export const createFilesService = (
 		);
 
 		server.registerTool(
-			"choose_project",
+			"chooseProject",
 			{
 				title: "Choose the project for uploads",
 				description:
@@ -219,7 +219,7 @@ export const createFilesService = (
 		);
 
 		server.registerTool(
-			"upload_files",
+			"uploadFiles",
 			{
 				title: "Upload files to Giant Context",
 				description: `Upload files from the uploads folder on this computer into a Giant Context project's file library, as the signed-in person. Name each file exactly as the uploads folder listing shows it: the server reads the file itself, so never pass a file's contents. Files go into the chosen project unless the call names another, and go up public unless told otherwise. visibility set on the call applies to every file, and any file can set its own. A public file is a fact: any website can load it, and the project's AI may quote and cite it. A private file is context: only the project's members see it, and the AI uses it to shape what it writes and never quotes it. Each file answers on its own, with its file id and address or the reason it was refused, and a file that went up moves to the folder's sent folder. Up to 20 MB per file and ${uploadBatchMax} files per call.`,
@@ -265,7 +265,7 @@ export const createFilesService = (
 		);
 
 		server.registerTool(
-			"replace_files",
+			"replaceFiles",
 			{
 				title: "Replace files in Giant Context",
 				description: `Replace files already in a Giant Context project's file library with files from the uploads folder on this computer (${folder}). Name each waiting file exactly as the uploads folder listing shows it, with the id of the library file it replaces. The library file keeps its id and every reference, so each page, post and article that prints it is republished with the new file, and its address changes so no browser keeps the old one. The new file must be the same type as the one it replaces, a PNG for a PNG. An image is described again, with new alt text, title and caption, a video or recording transcribed again, and a document's text read again. Files go to the chosen project unless the call names another. Each file answers on its own, and a file that went up moves to the folder's sent folder. Up to 20 MB per file and ${uploadBatchMax} files per call.`,
@@ -303,7 +303,7 @@ export const createFilesService = (
 		);
 
 		server.registerTool(
-			"sign_in",
+			"signIn",
 			{
 				title: "Sign in to Giant Context",
 				description:
@@ -329,7 +329,7 @@ export const createFilesService = (
 		);
 
 		server.registerTool(
-			"sign_out",
+			"signOut",
 			{
 				title: "Sign out of Giant Context",
 				description:

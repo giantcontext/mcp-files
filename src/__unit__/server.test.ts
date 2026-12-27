@@ -49,7 +49,7 @@ const openTarget = vi.fn(async (_target: string) => undefined);
 
 const connect = async (
 	overrides: Partial<ServerConfigType> = {},
-	signInWaitMs = 5_000,
+	signInWaitMs = 5000,
 ): Promise<Client> => {
 	const server = createFilesService({
 		config: { ...config, ...overrides },
@@ -98,6 +98,19 @@ describe("the extension manifest", () => {
 		expect(tools.map((tool) => tool.name).sort()).toEqual(
 			manifest.tools.map((tool) => tool.name).sort(),
 		);
+	});
+
+	it("names every tool in camelCase, as the platform's own server does", async () => {
+		const client = await connect();
+
+		const { tools } = await client.listTools();
+
+		expect(tools).toHaveLength(8);
+		expect(
+			tools
+				.map((tool) => tool.name)
+				.filter((name) => !/^[a-z]+(?:[A-Z][a-z]+)*$/.test(name)),
+		).toEqual([]);
 	});
 
 	it("carries the package's version", () => {
@@ -167,11 +180,11 @@ describe("the transport setting", () => {
 describe("with an API key", () => {
 	it("lists waiting files without reaching the API", async () => {
 		const client = await connect({ apiKey: validApiKey });
-		await client.callTool({ name: "list_uploads", arguments: {} });
+		await client.callTool({ name: "listUploads", arguments: {} });
 		await writeFile(path.join(config.uploadsFolder, "a.png"), "a");
 
 		const listing = jsonOf<{ files: { name: string }[] }>(
-			await client.callTool({ name: "list_uploads", arguments: {} }),
+			await client.callTool({ name: "listUploads", arguments: {} }),
 		);
 
 		expect(listing.files.map((file) => file.name)).toEqual(["a.png"]);
@@ -180,7 +193,7 @@ describe("with an API key", () => {
 
 	it("uploads named files, moves them to sent/ and answers each on its own", async () => {
 		const client = await connect({ apiKey: validApiKey });
-		await client.callTool({ name: "list_uploads", arguments: {} });
+		await client.callTool({ name: "listUploads", arguments: {} });
 		await writeFile(path.join(config.uploadsFolder, "hero.png"), "hero");
 		await writeFile(path.join(config.uploadsFolder, "notes.pdf"), "notes");
 
@@ -190,7 +203,7 @@ describe("with an API key", () => {
 			results: { name: string; ok: boolean; isPublic?: boolean }[];
 		}>(
 			await client.callTool({
-				name: "upload_files",
+				name: "uploadFiles",
 				arguments: {
 					projectId,
 					files: [
@@ -232,7 +245,7 @@ describe("with an API key", () => {
 
 	it("replaces named files in place, keeping each id, and answers each on its own", async () => {
 		const client = await connect({ apiKey: validApiKey });
-		await client.callTool({ name: "list_uploads", arguments: {} });
+		await client.callTool({ name: "listUploads", arguments: {} });
 		await writeFile(path.join(config.uploadsFolder, "sends.png"), "new");
 		await writeFile(path.join(config.uploadsFolder, "gone.png"), "lost");
 
@@ -242,7 +255,7 @@ describe("with an API key", () => {
 			results: { name: string; ok: boolean; fileId: string }[];
 		}>(
 			await client.callTool({
-				name: "replace_files",
+				name: "replaceFiles",
 				arguments: {
 					projectId,
 					files: [
@@ -289,7 +302,7 @@ describe("with an API key", () => {
 		const client = await connect({ apiKey: validApiKey });
 
 		const result = await client.callTool({
-			name: "upload_files",
+			name: "uploadFiles",
 			arguments: {
 				projectId: "44444444-4444-4444-8444-444444444444",
 				files: [{ name: "a.png" }],
@@ -302,7 +315,7 @@ describe("with an API key", () => {
 
 	it("uploads into the account's only project when the call names none", async () => {
 		const client = await connect({ apiKey: validApiKey });
-		await client.callTool({ name: "list_uploads", arguments: {} });
+		await client.callTool({ name: "listUploads", arguments: {} });
 		await writeFile(path.join(config.uploadsFolder, "hero.png"), "hero");
 
 		const result = jsonOf<{
@@ -310,7 +323,7 @@ describe("with an API key", () => {
 			uploaded: number;
 		}>(
 			await client.callTool({
-				name: "upload_files",
+				name: "uploadFiles",
 				arguments: { files: [{ name: "hero.png" }] },
 			}),
 		);
@@ -324,7 +337,7 @@ describe("with an API key", () => {
 		const client = await connect({ apiKey: validApiKey });
 
 		const result = await client.callTool({
-			name: "upload_files",
+			name: "uploadFiles",
 			arguments: { files: [{ name: "hero.png" }] },
 		});
 
@@ -335,20 +348,20 @@ describe("with an API key", () => {
 	it("keeps a chosen project for later uploads and shows it in the listing", async () => {
 		fake.addSecondProject();
 		const client = await connect({ apiKey: validApiKey });
-		await client.callTool({ name: "list_uploads", arguments: {} });
+		await client.callTool({ name: "listUploads", arguments: {} });
 		await writeFile(path.join(config.uploadsFolder, "hero.png"), "hero");
 
 		await client.callTool({
-			name: "choose_project",
+			name: "chooseProject",
 			arguments: { projectId: secondProjectId },
 		});
 		const listing = jsonOf<{ chosen: { projectId: string } | null }>(
-			await client.callTool({ name: "list_projects", arguments: {} }),
+			await client.callTool({ name: "listProjects", arguments: {} }),
 		);
 		const later = await connect({ apiKey: validApiKey });
 		const result = jsonOf<{ project: { projectName: string } }>(
 			await later.callTool({
-				name: "upload_files",
+				name: "uploadFiles",
 				arguments: { files: [{ name: "hero.png" }] },
 			}),
 		);
@@ -368,7 +381,7 @@ describe("with an API key", () => {
 		const client = await connect({ apiKey: validApiKey });
 
 		const result = jsonOf<{ signedInAs: string; with: string }>(
-			await client.callTool({ name: "sign_in", arguments: {} }),
+			await client.callTool({ name: "signIn", arguments: {} }),
 		);
 
 		expect(result).toEqual({ signedInAs: personEmail, with: "an API key" });
@@ -378,7 +391,7 @@ describe("with an API key", () => {
 describe("signed in through the browser", () => {
 	it("opens the sign-in page on the first upload and finishes the upload in the same call", async () => {
 		const client = await connect();
-		await client.callTool({ name: "list_uploads", arguments: {} });
+		await client.callTool({ name: "listUploads", arguments: {} });
 		await writeFile(path.join(config.uploadsFolder, "hero.png"), "hero");
 		openTarget.mockImplementationOnce(async (url: string) => {
 			setTimeout(() => void fake.approve(url), 10);
@@ -386,7 +399,7 @@ describe("signed in through the browser", () => {
 
 		const result = jsonOf<{ uploaded: number }>(
 			await client.callTool({
-				name: "upload_files",
+				name: "uploadFiles",
 				arguments: { projectId, files: [{ name: "hero.png" }] },
 			}),
 		);
@@ -401,7 +414,7 @@ describe("signed in through the browser", () => {
 		const client = await connect({}, 50);
 
 		const result = await client.callTool({
-			name: "list_projects",
+			name: "listProjects",
 			arguments: {},
 		});
 
@@ -422,14 +435,14 @@ describe("signed in through the browser", () => {
 				organizationName: string;
 				projects: { id: string }[];
 			}[];
-		}>(await client.callTool({ name: "list_projects", arguments: {} }));
+		}>(await client.callTool({ name: "listProjects", arguments: {} }));
 		await client.callTool({
-			name: "choose_project",
+			name: "chooseProject",
 			arguments: { projectId },
 		});
 		const chosen = readChosenProject(config.configDir);
 		const signedOut = await client.callTool({
-			name: "sign_out",
+			name: "signOut",
 			arguments: {},
 		});
 

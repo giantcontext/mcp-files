@@ -30,7 +30,7 @@ const outputFile = path.join(
 	"../src/__unit__/api-contract.generated.ts",
 );
 
-/** Nested objects deeper than this are recorded by type alone. */
+// Nested objects deeper than this are recorded by type alone.
 const fieldDepth = 2;
 
 type SchemaType = {
@@ -83,7 +83,7 @@ const loadSpec = async (): Promise<SpecType> => {
 	return (await response.json()) as SpecType;
 };
 
-/** A schema with its $ref followed, its allOf merged and a nullable anyOf reduced to its value. */
+// A schema with its $ref followed, its allOf merged and a nullable anyOf reduced to its value.
 const resolveSchema = (spec: SpecType, schema: SchemaType): SchemaType => {
 	if (schema.$ref) {
 		const name = schema.$ref.split("/").pop() ?? "";
@@ -123,7 +123,7 @@ const typeOf = (schema: SchemaType): string => {
 	return schema.type ?? (schema.properties ? "object" : "unknown");
 };
 
-/** The fields a schema always carries, each with its type and, one level down, its own. */
+// The fields a schema always carries, each with its type and, one level down, its own.
 const requiredFields = (
 	spec: SpecType,
 	schema: SchemaType,
@@ -131,7 +131,7 @@ const requiredFields = (
 ): Record<string, FieldType> => {
 	const resolved = resolveSchema(spec, schema);
 	const fields: Record<string, FieldType> = {};
-	for (const name of [...new Set(resolved.required ?? [])].sort()) {
+	for (const name of [...new Set(resolved.required)].sort()) {
 		const property = resolved.properties?.[name];
 		if (!property) continue;
 		const value = resolveSchema(spec, property);
