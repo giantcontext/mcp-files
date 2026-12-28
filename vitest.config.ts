@@ -1,7 +1,7 @@
 /** @format */
 
 import { defineConfig } from "vitest/config";
-import { skippedTestsFail } from "../shared/node/src/testing/skipped-tests-fail";
+import { skippedTestsFail } from "./testing/skipped-tests-fail";
 
 export default defineConfig({
 	test: {
