@@ -236,6 +236,9 @@ export const apiContract = {
 			data: {
 				type: "array",
 				items: {
+					canAddFiles: {
+						type: "boolean",
+					},
 					createdAt: {
 						type: "string",
 						format: "date-time",
@@ -312,7 +315,6 @@ export const apiContract = {
 			"filename",
 			"isPublic",
 			"mimeType",
-			"permissionGroup",
 			"savedBy",
 			"sourceUrl",
 			"title",
