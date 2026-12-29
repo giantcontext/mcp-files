@@ -1,3 +1,4 @@
+/* eslint-disable -- a test reporter, run by vitest and never published */
 /** @format */
 
 /**

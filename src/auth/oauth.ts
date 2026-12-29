@@ -10,8 +10,10 @@
  *
  * The session (client id, refresh token and the current access token) lives in
  * a file only this user can read. The authorization server rotates a refresh
- * token every time it is used, so one refresh runs at a time and the new token
- * is saved before anything else reads the session.
+ * token every time it is used and ends the grant when a spent one comes back,
+ * so one refresh runs at a time, across every copy of this tool on the
+ * computer (`session-lock.ts`), and the new token is saved before anything
+ * else reads the session.
  */
 
 import { createHash, randomBytes } from "node:crypto";
@@ -22,6 +24,7 @@ import path from "node:path";
 import { listenOnLoopback, loopbackHost } from "../loopback";
 import { describeError, log } from "../log";
 import { readPrivateJson, writePrivateJson } from "../private-file";
+import { withSessionLock } from "./session-lock";
 import { SignInRequiredError } from "./types";
 
 import type { OpenTargetType } from "../desktop";
@@ -101,6 +104,16 @@ const reply = (
 	response.writeHead(status, { "content-type": "text/html; charset=utf-8" });
 	response.end(resultPage(title, message));
 };
+
+// The stored access token while it has more than the margin left.
+const currentAccessToken = (
+	session: OAuthSessionType | undefined,
+): string | undefined =>
+	session?.accessToken &&
+	session.expiresAt &&
+	nowSeconds() < session.expiresAt - refreshMarginSeconds
+		? session.accessToken
+		: undefined;
 
 // The token fields of a session, keeping the old refresh token when none came back.
 const tokenFields = (
@@ -329,20 +342,25 @@ export const createOAuthCredentials = ({
 		}
 	};
 
+	// Read again inside the lock: another copy may have spent the token and saved its successor.
+	const renew = (): Promise<string> =>
+		withSessionLock(configDir, async () => {
+			const session = readSession(configDir);
+			const fresh = currentAccessToken(session);
+			if (fresh) return fresh;
+			const refreshToken = session?.refreshToken;
+			if (!session || !refreshToken) throw new SignInRequiredError();
+			return refresh({ ...session, refreshToken });
+		});
+
 	return {
 		kind: "oauth",
 		accessToken: async () => {
-			const session = readSession(configDir);
-			if (
-				session?.accessToken &&
-				session.expiresAt &&
-				nowSeconds() < session.expiresAt - refreshMarginSeconds
-			) {
-				return session.accessToken;
-			}
-			const refreshToken = session?.refreshToken;
-			if (!session || !refreshToken) throw new SignInRequiredError();
-			refreshing ??= refresh({ ...session, refreshToken }).finally(() => {
+			const fresh = currentAccessToken(readSession(configDir));
+			if (fresh) return fresh;
+			if (!readSession(configDir)?.refreshToken)
+				throw new SignInRequiredError();
+			refreshing ??= renew().finally(() => {
 				refreshing = undefined;
 			});
 			return refreshing;

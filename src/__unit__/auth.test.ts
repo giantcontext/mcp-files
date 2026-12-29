@@ -1,6 +1,6 @@
 /** @format */
 
-import { mkdtemp, rm, stat } from "node:fs/promises";
+import { mkdtemp, rm, stat, utimes, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
 
@@ -12,6 +12,7 @@ import {
 	readSession,
 	sessionPath,
 } from "../auth/oauth";
+import { lockStaleMs, sessionLockPath } from "../auth/session-lock";
 import { SignInRequiredError } from "../auth/types";
 import {
 	apiUrl,
@@ -210,6 +211,40 @@ describe("OAuth credentials", () => {
 		expect(second).toBe("oauth-access-2");
 		expect(readSession(configDir)?.refreshToken).toBe("oauth-refresh-2");
 		expect(fake.hasRefreshToken("oauth-refresh-1")).toBe(false);
+	});
+
+	// The server ends the whole grant when a spent refresh token comes back, so two copies must not both spend it.
+	it("spends a refresh token once when two copies of the tool share one session file", async () => {
+		const first = createCredentials();
+		const signIn = await first.signIn();
+		await fake.approve(signIn.url);
+		await signIn.completed;
+		const second = createCredentials();
+		first.forgetAccessToken();
+
+		const tokens = await Promise.all([
+			first.accessToken(),
+			second.accessToken(),
+		]);
+
+		expect(tokens).toEqual(["oauth-access-2", "oauth-access-2"]);
+		expect(readSession(configDir)?.refreshToken).toBe("oauth-refresh-2");
+		expect(fake.hasRefreshToken("oauth-refresh-2")).toBe(true);
+	});
+
+	it("takes back a lock left by a copy that died holding it", async () => {
+		const credentials = createCredentials();
+		const signIn = await credentials.signIn();
+		await fake.approve(signIn.url);
+		await signIn.completed;
+		const lock = sessionLockPath(configDir);
+		await writeFile(lock, "");
+		const longAgo = new Date(Date.now() - lockStaleMs * 2);
+		await utimes(lock, longAgo, longAgo);
+		credentials.forgetAccessToken();
+
+		expect(await credentials.accessToken()).toBe("oauth-access-2");
+		await expect(stat(lock)).rejects.toThrow("ENOENT");
 	});
 
 	it("signs out by revoking the refresh token and deleting the session", async () => {
