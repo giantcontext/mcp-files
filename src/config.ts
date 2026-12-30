@@ -35,7 +35,7 @@ export const defaultPort = 8740;
 
 export type TransportType = "stdio" | "http";
 
-// Without an apiKey (a gct_ key) the server signs in with OAuth; http listens on loopback only.
+// Without an apiKey (a gct_ key) the server signs in with OAuth; http listens on loopback only; both addresses are https or loopback.
 export type ServerConfigType = {
 	transport: TransportType;
 	port: number;
@@ -54,6 +54,26 @@ const settingOf = (value: string | undefined): string | undefined => {
 };
 
 const withoutTrailingSlash = (url: string): string => url.replace(/\/+$/, "");
+
+const loopbackHosts = new Set(["127.0.0.1", "[::1]", "localhost"]);
+
+// The address a setting names, which must be https or plain http to this computer.
+const addressOf = (name: string, value: string): string => {
+	let url: URL;
+	try {
+		url = new URL(value);
+	} catch {
+		throw new Error(`${name} must be an address, not "${value}"`);
+	}
+	const secure = url.protocol === "https:";
+	const local = url.protocol === "http:" && loopbackHosts.has(url.hostname);
+	if (!secure && !local) {
+		throw new Error(
+			`${name} must be an https address, or http on this computer, not "${value}"`,
+		);
+	}
+	return withoutTrailingSlash(value);
+};
 
 const flagValue = (argv: string[], flag: string): string | undefined => {
 	const index = argv.indexOf(flag);
@@ -86,10 +106,12 @@ export const readConfig = (
 		? "http"
 		: transportOf(settingOf(env.GIANTCONTEXT_TRANSPORT)),
 	port: portOf(flagValue(argv, "--port") ?? settingOf(env.GIANTCONTEXT_PORT)),
-	apiUrl: withoutTrailingSlash(
+	apiUrl: addressOf(
+		"GIANTCONTEXT_API_URL",
 		settingOf(env.GIANTCONTEXT_API_URL) ?? defaultApiUrl,
 	),
-	signInUrl: withoutTrailingSlash(
+	signInUrl: addressOf(
+		"GIANTCONTEXT_SIGN_IN_URL",
 		settingOf(env.GIANTCONTEXT_SIGN_IN_URL) ?? defaultSignInUrl,
 	),
 	apiKey: settingOf(env.GIANTCONTEXT_API_KEY),

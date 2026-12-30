@@ -146,27 +146,35 @@ Start the server yourself and leave it running:
 npx -y @giantcontext/mcp-files --http
 ```
 
-It serves at `http://127.0.0.1:8740/mcp`. Pass `--port <n>` or set `GIANTCONTEXT_PORT` for another port. Then point the client at that address.
+It serves at `http://127.0.0.1:8740/mcp`. Pass `--port <n>` or set `GIANTCONTEXT_PORT` for another port.
 
-In Claude Code:
+A client must send the server's token with every request. The first start makes it and keeps it in `http-token` in the config directory, readable by you alone. Print the address and token for your client:
 
 ```bash
-claude mcp add --transport http giantcontext-files http://127.0.0.1:8740/mcp
+npx -y @giantcontext/mcp-files --print-client-config
 ```
 
-In a client configured with JSON, such as Cursor:
+It prints the JSON a client such as Cursor takes:
 
 ```json
 {
 	"mcpServers": {
 		"giantcontext-files": {
-			"url": "http://127.0.0.1:8740/mcp"
+			"type": "http",
+			"url": "http://127.0.0.1:8740/mcp",
+			"headers": { "Authorization": "Bearer <the token>" }
 		}
 	}
 }
 ```
 
-The server listens on `127.0.0.1` only, so no other computer can reach it. It refuses a request addressed to any other host and a request that carries a browser's `Origin` header, so a web page you visit cannot use it either. Every client connected to it shares one sign-in and one chosen project.
+In Claude Code, pass the same header:
+
+```bash
+claude mcp add --transport http giantcontext-files http://127.0.0.1:8740/mcp --header "Authorization: Bearer <the token>"
+```
+
+The server listens on `127.0.0.1` only, so no other computer can reach it. It refuses a request addressed to any other host and a request that carries a browser's `Origin` header, so a web page you visit cannot use it either, and it refuses a request without its token, so another program on this computer that cannot read your files cannot use it. A program running as you can read the token, as it can read the sign-in beside it. Every client connected to it shares one sign-in and one chosen project.
 
 Claude Desktop runs local servers over stdio, so use the extension there.
 
@@ -174,7 +182,7 @@ Claude Desktop runs local servers over stdio, so use the extension there.
 
 The server signs in one of two ways.
 
-- **Browser (the default).** The first call that needs an account opens Giant Context's sign-in page. Allow access, and the call carries on. If you take longer than 40 seconds, Claude gives you the link and asks you to try again once you have allowed access. The sign-in renews itself each time the server uses it, and asks again after 30 days without use.
+- **Browser (the default).** The first call that needs an account opens Giant Context's sign-in page. Allow access, and the call carries on. The sign-in can upload files and nothing else: it reads who you are and lists your organizations and projects to choose one, and every other part of your account refuses it. If you take longer than 40 seconds, Claude gives you the link and asks you to try again once you have allowed access. The sign-in renews itself each time the server uses it, and asks again after 30 days without use.
 - **API key.** Set `GIANTCONTEXT_API_KEY`, or paste the key in the Claude Desktop extension's settings. Create a key on the API Keys tab of your profile in the Giant Context console. The key acts as you, so files uploaded with it are yours in the library.
 
 Ask Claude to sign out to revoke the browser sign-in and forget the chosen project. To stop using a key, remove it from the settings or revoke it in the console.
@@ -193,7 +201,9 @@ Claude Desktop sets the uploads folder and the API key from the extension's sett
 | `GIANTCONTEXT_API_URL` | `https://api.giantcontext.com` | The Giant Context API |
 | `GIANTCONTEXT_SIGN_IN_URL` | `https://mcp.giantcontext.com` | The OAuth server the browser sign-in uses |
 
-On the command line, `--http` and `--port <n>` take precedence over `GIANTCONTEXT_TRANSPORT` and `GIANTCONTEXT_PORT`. `--help` prints the usage.
+Both addresses must be `https`, or `http` to `127.0.0.1`, `[::1]` or `localhost`. The server will not start with any other.
+
+On the command line, `--http` and `--port <n>` take precedence over `GIANTCONTEXT_TRANSPORT` and `GIANTCONTEXT_PORT`. `--print-client-config` prints what an HTTP client connects with, and `--help` prints the usage.
 
 ## Tools
 
@@ -210,7 +220,7 @@ On the command line, `--http` and `--port <n>` take precedence over `GIANTCONTEX
 
 A replacement must be the same type as the file it replaces, a PNG for a PNG. Its address changes with it, so no browser or cache keeps showing the old one, and an image is described again for its alt text, title and caption.
 
-Files go up public unless you ask otherwise. A public file is a fact: any website can load it, and the project's AI may quote and cite it. A private file is context: only the project's members see it, no website can load it, and the AI uses it to shape what it writes without quoting it.
+Files go up private unless you ask otherwise, so a picture a page prints is sent public. A public file is a fact: any website can load it, and the project's AI may quote and cite it. A private file is context: only the project's members see it, no website can load it, and the AI uses it to shape what it writes without quoting it.
 
 ## What it reads and sends
 
