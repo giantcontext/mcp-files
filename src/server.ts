@@ -222,7 +222,7 @@ export const createFilesService = (
 			"uploadFiles",
 			{
 				title: "Upload files to Giant Context",
-				description: `Upload files from the uploads folder on this computer into a Giant Context project's file library, as the signed-in person. Name each file exactly as the uploads folder listing shows it: the server reads the file itself, so never pass a file's contents. Files go into the chosen project unless the call names another, and go up public unless told otherwise. visibility set on the call applies to every file, and any file can set its own. A public file is a fact: any website can load it, and the project's AI may quote and cite it. A private file is context: only the project's members see it, and the AI uses it to shape what it writes and never quotes it. Each file answers on its own, with its file id and address or the reason it was refused, and a file that went up moves to the folder's sent folder. Up to 20 MB per file and ${uploadBatchMax} files per call.`,
+				description: `Upload files from the uploads folder on this computer into a Giant Context project's file library, as the signed-in person. Name each file exactly as the uploads folder listing shows it: the server reads the file itself, so never pass a file's contents. Files go into the chosen project unless the call names another, and go up private unless told otherwise. visibility set on the call applies to every file, and any file can set its own. A public file is a fact: any website can load it, and the project's AI may quote and cite it. A private file is context: only the project's members see it, and the AI uses it to shape what it writes and never quotes it. Each file answers on its own, with its file id and address or the reason it was refused, and a file that went up moves to the folder's sent folder. Up to 20 MB per file and ${uploadBatchMax} files per call.`,
 				inputSchema: {
 					projectId: z
 						.uuid()
@@ -231,7 +231,7 @@ export const createFilesService = (
 							"The id of the project whose library receives the files. The chosen project when omitted, or the account's only project when it has one.",
 						),
 					visibility: visibilityOption.describe(
-						"public (the default): a fact any website can load and the project's AI may quote. private: context only the project's members see, which the AI uses and never quotes.",
+						"public: a fact any website can load and the project's AI may quote; a picture a page prints goes up public. private (the default): context only the project's members see, which the AI uses and never quotes.",
 					),
 					files: z
 						.array(

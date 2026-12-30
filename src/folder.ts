@@ -149,12 +149,20 @@ export const readUpload = async (
 	}
 };
 
+const fileIdShape =
+	/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
 // Move an uploaded file into sent/, named with its file id. Answers its path inside the folder.
 export const moveToSent = async (
 	folder: string,
 	name: string,
 	fileId: string,
 ): Promise<string> => {
+	if (!fileIdShape.test(fileId)) {
+		throw new UploadRefusedError(
+			`Giant Context answered "${fileId}", which is not a file id`,
+		);
+	}
 	await ensureUploadsFolder(folder);
 	const extension = path.extname(name);
 	const sentName = `${path.basename(name, extension)}--${fileId}${extension}`;

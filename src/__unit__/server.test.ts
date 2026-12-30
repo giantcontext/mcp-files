@@ -207,7 +207,11 @@ describe("with an API key", () => {
 				arguments: {
 					projectId,
 					files: [
-						{ name: "hero.png", description: "The homepage hero" },
+						{
+							name: "hero.png",
+							description: "The homepage hero",
+							visibility: "public",
+						},
 						{ name: "notes.pdf", visibility: "private" },
 						{ name: "missing.png" },
 					],

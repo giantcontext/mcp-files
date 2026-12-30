@@ -8,8 +8,8 @@
  * project the account sees. Each file answers on its own: one refusal does not
  * stop the rest, and a file stays in the folder until the API has it. Where a
  * file goes and how the project's AI may use it are set for the whole call,
- * and any file can set its own. Unset means the library's root, public and
- * fact, because a private image has no address a website can load.
+ * and any file can set its own. Unset means the library's root, private and
+ * context: a file is public only when its sender says so.
  */
 
 import { describeError } from "./log";
@@ -88,12 +88,12 @@ export type ProjectListingType = {
 	organizations: OrganizationListingType[];
 };
 
-// One file's visibility: its own, else the call's, else public.
+// One file's visibility: its own, else the call's, else private.
 export const resolveUploadOptions = (
 	call: UploadOptionsType,
 	file: UploadOptionsType,
 ) => ({
-	isPublic: (file.visibility ?? call.visibility ?? "public") === "public",
+	isPublic: (file.visibility ?? call.visibility) === "public",
 });
 
 // Lists and chooses projects, and uploads waiting files into one.

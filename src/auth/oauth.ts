@@ -8,6 +8,11 @@
  * page, and catches the redirect on a loopback port of this computer. The code
  * is exchanged with a PKCE verifier, so there is no client secret to keep.
  *
+ * It asks for files:upload, which the api serves only on the routes an upload
+ * calls, so the session it keeps cannot read or change anything else in the
+ * account. A session kept from before, granted another scope, counts as signed
+ * out and is revoked at the next sign-in.
+ *
  * The session (client id, refresh token and the current access token) lives in
  * a file only this user can read. The authorization server rotates a refresh
  * token every time it is used and ends the grant when a spent one comes back,
@@ -32,7 +37,7 @@ import type { CredentialsType } from "./types";
 import type { IncomingMessage, Server, ServerResponse } from "node:http";
 
 const clientName = "Giant Context Files";
-const scope = "mcp:tools";
+const scope = "files:upload";
 const refreshMarginSeconds = 60;
 const signInTimeoutMs = 10 * 60 * 1000;
 
@@ -40,6 +45,7 @@ const signInTimeoutMs = 10 * 60 * 1000;
 export type OAuthSessionType = {
 	clientId: string;
 	redirectUri: string;
+	scope?: string;
 	refreshToken?: string;
 	accessToken?: string;
 	expiresAt?: number;
@@ -77,9 +83,16 @@ type TokenBodyType = {
 export const sessionPath = (configDir: string): string =>
 	path.join(configDir, "oauth-session.json");
 
-// The stored session; an unreadable file counts as signed out.
-export const readSession = (configDir: string): OAuthSessionType | undefined =>
+const storedSession = (configDir: string): OAuthSessionType | undefined =>
 	readPrivateJson<OAuthSessionType>(sessionPath(configDir));
+
+// The stored session; an unreadable file, or one granted another scope, counts as signed out.
+export const readSession = (
+	configDir: string,
+): OAuthSessionType | undefined => {
+	const session = storedSession(configDir);
+	return session?.scope === scope ? session : undefined;
+};
 
 const saveSession = (configDir: string, session: OAuthSessionType): void =>
 	writePrivateJson(sessionPath(configDir), session);
@@ -188,7 +201,7 @@ export const createOAuthCredentials = ({
 				`Giant Context did not accept the sign-in: ${body.error_description ?? body.error ?? `HTTP ${status}`}`,
 			);
 		}
-		saveSession(configDir, { ...session, ...tokenFields(body) });
+		saveSession(configDir, { ...session, scope, ...tokenFields(body) });
 	};
 
 	const refresh = async (
@@ -210,6 +223,7 @@ export const createOAuthCredentials = ({
 			saveSession(configDir, {
 				clientId: session.clientId,
 				redirectUri: session.redirectUri,
+				scope,
 			});
 			throw new SignInRequiredError();
 		}
@@ -301,7 +315,24 @@ export const createOAuthCredentials = ({
 			});
 		});
 
+	const revoke = async (session: OAuthSessionType): Promise<void> => {
+		if (!session.refreshToken) return;
+		await postForm("/oauth/revoke", {
+			token: session.refreshToken,
+			client_id: session.clientId,
+		}).catch((error: unknown) => {
+			log("warn", "Could not revoke the refresh token", {
+				error: describeError(error),
+			});
+		});
+	};
+
 	const startSignIn = async (): Promise<SignInType> => {
+		const outgrown = storedSession(configDir);
+		if (outgrown && outgrown.scope !== scope) {
+			await revoke(outgrown);
+			rmSync(sessionPath(configDir), { force: true });
+		}
 		const stored = readSession(configDir);
 		const server = createServer();
 		const storedPort = stored ? Number(new URL(stored.redirectUri).port) : 0;
@@ -392,17 +423,8 @@ export const createOAuthCredentials = ({
 			return pending;
 		},
 		signOut: async () => {
-			const session = readSession(configDir);
-			if (session?.refreshToken) {
-				await postForm("/oauth/revoke", {
-					token: session.refreshToken,
-					client_id: session.clientId,
-				}).catch((error: unknown) => {
-					log("warn", "Could not revoke the refresh token", {
-						error: describeError(error),
-					});
-				});
-			}
+			const session = storedSession(configDir);
+			if (session) await revoke(session);
 			rmSync(sessionPath(configDir), { force: true });
 		},
 		isSignedIn: () => Boolean(readSession(configDir)?.refreshToken),

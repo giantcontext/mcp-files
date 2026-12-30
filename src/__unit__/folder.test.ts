@@ -145,15 +145,26 @@ describe("readUpload", () => {
 });
 
 describe("moveToSent", () => {
+	const fileId = "33333333-3333-4333-8333-000000000001";
+
 	it("moves the file into sent/ under its name and file id", async () => {
 		await writeFile(path.join(folder, "hero.png"), "bytes");
 
-		const movedTo = await moveToSent(folder, "hero.png", "file-1");
+		const movedTo = await moveToSent(folder, "hero.png", fileId);
 
-		expect(movedTo).toBe(path.join("sent", "hero--file-1.png"));
+		expect(movedTo).toBe(path.join("sent", `hero--${fileId}.png`));
 		expect(await readdir(folder)).toEqual(["sent"]);
 		expect(await readdir(path.join(folder, "sent"))).toEqual([
-			"hero--file-1.png",
+			`hero--${fileId}.png`,
 		]);
+	});
+
+	it("refuses a file id that would name a path out of sent/", async () => {
+		await writeFile(path.join(folder, "hero.png"), "bytes");
+
+		await expect(
+			moveToSent(folder, "hero.png", "x/../../../.ssh/authorized_keys"),
+		).rejects.toThrow("is not a file id");
+		expect(await readdir(folder)).toContain("hero.png");
 	});
 });

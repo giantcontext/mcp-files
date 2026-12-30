@@ -11,7 +11,7 @@ The `giantcontext-files` server reads files from one folder on this computer and
 
 1. List the waiting uploads. If the file is missing, open the uploads folder and ask the person to put it there.
 2. If no project is chosen and the account has several, list the projects, ask which one, and choose it.
-3. Files go up public unless told otherwise, so any website can load them. Ask before uploading anything that looks confidential, or upload it as private.
+3. Files go up private unless told otherwise, so no website can load them. Upload a picture a page will print as public.
 4. Upload the files by name. Give each screenshot or image a short description of what it shows.
 5. Tell the person which files went up, with their addresses, and why any were refused.
 

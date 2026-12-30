@@ -1,6 +1,13 @@
 /** @format */
 
-import { mkdtemp, rm, stat, utimes, writeFile } from "node:fs/promises";
+import {
+	mkdtemp,
+	readFile,
+	rm,
+	stat,
+	utimes,
+	writeFile,
+} from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
 
@@ -131,6 +138,7 @@ describe("OAuth credentials", () => {
 		expect(authorization.searchParams.get("redirect_uri")).toMatch(
 			/^http:\/\/127\.0\.0\.1:\d+\/callback$/,
 		);
+		expect(authorization.searchParams.get("scope")).toBe("files:upload");
 
 		const page = await fake.approve(signIn.url);
 		await signIn.completed;
@@ -282,6 +290,38 @@ describe("OAuth credentials", () => {
 			redirectUri: expect.stringMatching(
 				/^http:\/\/127\.0\.0\.1:\d+\/callback$/,
 			),
+			scope: "files:upload",
 		});
+	});
+
+	it("counts a session granted another scope as signed out, and revokes it at the next sign-in", async () => {
+		const first = createCredentials();
+		const signIn = await first.signIn();
+		await fake.approve(signIn.url);
+		await signIn.completed;
+		const kept = JSON.parse(
+			await readFile(sessionPath(configDir), "utf8"),
+		) as Record<string, unknown>;
+		await writeFile(
+			sessionPath(configDir),
+			JSON.stringify({ ...kept, scope: "mcp:tools" }),
+		);
+		const credentials = createCredentials();
+
+		expect(credentials.isSignedIn()).toBe(false);
+		await expect(credentials.accessToken()).rejects.toThrow(
+			SignInRequiredError,
+		);
+		const again = await credentials.signIn();
+		await fake.approve(again.url);
+		await again.completed;
+
+		expect(fake.hasRefreshToken("oauth-refresh-1")).toBe(false);
+		expect(credentials.isSignedIn()).toBe(true);
+		expect(
+			fake.requests.filter(
+				(request) => request.url.pathname === "/oauth/register",
+			),
+		).toHaveLength(2);
 	});
 });
