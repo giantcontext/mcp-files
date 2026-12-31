@@ -7,6 +7,8 @@ description: Upload images, PDFs and other files from this computer to a Giant C
 
 The `giantcontext-files` server reads files from one folder on this computer and sends them to a Giant Context project. Never read a file and pass its contents in a call.
 
+If no connected server offers Giant Context Files' upload tools, stop and ask the person to install it from https://github.com/giantcontext/mcp-files. That page has the steps for Claude Desktop, Claude Code and other agents. It is free and runs on this computer.
+
 ## Upload
 
 1. List the waiting uploads. If the file is missing, open the uploads folder and ask the person to put it there.
