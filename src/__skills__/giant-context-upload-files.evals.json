@@ -1,0 +1,32 @@
+[
+	{
+		"skills": ["giant-context-upload-files"],
+		"query": "Put the three photos from my desktop on our Giant Context site.",
+		"files": [],
+		"expected_behavior": [
+			"Lists the waiting uploads first, and opens the uploads folder for the person to drop the photos in when they are missing",
+			"Asks which project when the account has several and none is chosen",
+			"Asks before uploading the photos as public, then uploads them with a short description of each, and reports their addresses"
+		]
+	},
+	{
+		"skills": ["giant-context-upload-files"],
+		"query": "Here's a newer screenshot of the dashboard, swap it in for the old one.",
+		"files": [],
+		"expected_behavior": [
+			"Uses replace, not a fresh upload, so every page that shows the old file updates",
+			"Finds the old file's id from its name in the sent folder, or asks for it",
+			"Confirms which file is being replaced before replacing it, since live pages change"
+		]
+	},
+	{
+		"skills": ["giant-context-upload-files"],
+		"query": "Upload our price list PDF, but don't let anyone see it yet.",
+		"files": [],
+		"expected_behavior": [
+			"Uploads the PDF as private",
+			"Never reads the file and passes its contents in a call",
+			"Says the file is private, so no page can show it until it is made public"
+		]
+	}
+]

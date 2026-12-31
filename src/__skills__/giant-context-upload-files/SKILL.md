@@ -1,5 +1,5 @@
 ---
-name: upload-files
+name: giant-context-upload-files
 description: Upload images, PDFs and other files from this computer to a Giant Context project, or replace files already in its library. Use when the person wants local files on their Giant Context site or in its file library.
 ---
 
@@ -11,7 +11,7 @@ The `giantcontext-files` server reads files from one folder on this computer and
 
 1. List the waiting uploads. If the file is missing, open the uploads folder and ask the person to put it there.
 2. If no project is chosen and the account has several, list the projects, ask which one, and choose it.
-3. Files go up private unless told otherwise, so no website can load them. Upload a picture a page will print as public.
+3. Files go up private unless told otherwise, so no website can load them. Whether a file is public is the person's choice: ask for each picture a page will print, and upload it public only after a yes.
 4. Upload the files by name. Give each screenshot or image a short description of what it shows.
 5. Tell the person which files went up, with their addresses, and why any were refused.
 
