@@ -1,6 +1,6 @@
 {
   "name": "@giantcontext/mcp-files",
-  "version": "2026.12.281",
+  "version": "2027.1.285",
   "mcpName": "com.giantcontext/mcp-files",
   "type": "module",
   "description": "An MCP server that uploads files from your computer to Giant Context, without passing them through the chat",
@@ -53,7 +53,7 @@
     "tsup": "^8.0.0",
     "tsx": "^4.7.0",
     "typescript": "^5.7.2",
-    "vitest": "^3.2.1",
+    "vitest": "^3.2.7",
     "zod": "^4.6.6"
   }
 }

@@ -370,7 +370,7 @@ export const apiContract = {
 		path: "/organizations/{organizationId}/projects/{projectId}/files/{fileId}/content",
 		pathParams: ["organizationId", "projectId", "fileId"],
 		queryParams: [],
-		bodyFields: ["base64Content", "content"],
+		bodyFields: ["base64Content", "content", "description"],
 		requiredBodyFields: [],
 		response: {
 			filename: {
