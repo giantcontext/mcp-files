@@ -1,6 +1,6 @@
 [
 	{
-		"skills": ["giant-context-upload-files"],
+		"skills": ["giantcontext-upload-files"],
 		"query": "Put the three photos from my desktop on our Giant Context site.",
 		"files": [],
 		"expected_behavior": [
@@ -10,7 +10,7 @@
 		]
 	},
 	{
-		"skills": ["giant-context-upload-files"],
+		"skills": ["giantcontext-upload-files"],
 		"query": "Here's a newer screenshot of the dashboard, swap it in for the old one.",
 		"files": [],
 		"expected_behavior": [
@@ -20,7 +20,7 @@
 		]
 	},
 	{
-		"skills": ["giant-context-upload-files"],
+		"skills": ["giantcontext-upload-files"],
 		"query": "Upload our price list PDF, but don't let anyone see it yet.",
 		"files": [],
 		"expected_behavior": [
