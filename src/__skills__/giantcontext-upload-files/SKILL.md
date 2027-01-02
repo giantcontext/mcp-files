@@ -1,5 +1,5 @@
 ---
-name: giant-context-upload-files
+name: giantcontext-upload-files
 description: Upload images, PDFs and other files from this computer to a Giant Context project, or replace files already in its library. Use when the person wants local files on their Giant Context site or in its file library.
 ---
 
